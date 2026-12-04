@@ -1,0 +1,113 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/outfit";
+
+:root {
+  --bg: #f7f5f2;
+  --text: #1a1424;
+  --border: #e4dfd8;
+  --text-muted: #5c5566;
+  --switch-accent: #5a4df0;
+  --rail: #16111f;
+  --white: #ffffff;
+
+  /* Logo stops, shared by every theme. */
+  --brand-1: #ff7a3d;
+  --brand-2: #2ee59d;
+  --brand-3: #6ea8ff;
+
+  /* Claude is the default until a provider is selected. */
+  --p-a: #ff7a3d;
+  --p-b: #ffc15e;
+  --p-deep: #c73c0f;
+  --p-ink: #2b1208;
+  --p-muted: #6b3a22;
+  --p-soft: #ffe3d1;
+  --p-track: #ffc9a8;
+  --p-gradient: linear-gradient(135deg, var(--p-a), var(--p-b));
+
+  --font-ui: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-brand: "Sora Variable", system-ui, sans-serif;
+
+  --tap: 44px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-dock: 0 12px 40px rgb(26 20 36 / 0.12);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--p-deep);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--p-soft);
+  color: var(--p-ink);
+}
+
+/* Themed scrollbars instead of the browser default. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-track) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--p-track);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
