@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { api, type BrowserViewStatus } from "../../api";
 import { presetResetAt, presetShortLabel } from "../../core/cooldown";
 import { exportAccounts, importAccounts } from "../../core/data";
 import { BROWSER_KINDS, type BrowserKind, type HopperData, type Preset, type ProviderId, type Settings } from "../../core/model";
@@ -256,6 +257,8 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
             />
           </section>
 
+          <BrowserViewCard enabled={s.browserView} setEnabled={(v) => setSettings({ browserView: v })} />
+
           <section className={styles.card}>
             <h3>Your data</h3>
             <p className={styles.cardHint}>
@@ -284,5 +287,74 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
         </div>
       </div>
     </div>
+  );
+}
+
+function BrowserViewCard({ enabled, setEnabled }: { enabled: boolean; setEnabled(v: boolean): Promise<void> }) {
+  const showToast = useApp((s) => s.showToast);
+  const [status, setStatus] = useState<BrowserViewStatus | null>(null);
+  const inBrowser = api.host === "browser";
+
+  useEffect(() => {
+    if (!inBrowser) api.browserViewStatus().then(setStatus, () => setStatus(null));
+  }, [enabled, inBrowser]);
+
+  const run = async (action: () => Promise<unknown>, done?: string) => {
+    try {
+      await action();
+      if (done) showToast(done);
+    } catch (e) {
+      showToast(String(e), "error");
+    }
+  };
+
+  if (inBrowser) {
+    return (
+      <section className={styles.card}>
+        <h3>Browser view</h3>
+        <p className={styles.cardHint}>
+          You are using Hopper in a browser. To turn this off or reset the pairing link, use the Hopper desktop app.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.card}>
+      <h3>Browser view</h3>
+      <Toggle
+        label="Use Hopper in a browser tab"
+        hint="Served on this computer only, while Hopper runs. Install it from the browser as an app."
+        checked={enabled}
+        onChange={(v) => void setEnabled(v)}
+      />
+      {status?.error && (
+        <ul className={styles.errors} role="alert">
+          <li>{status.error}</li>
+        </ul>
+      )}
+      {enabled && status?.running && (
+        <>
+          <p className={styles.cardHint}>Open in browser pairs your default browser with Hopper.</p>
+          <div className={styles.dataButtons}>
+            <button type="button" className={`btn ${styles.accentOutline}`} onClick={() => void run(api.openBrowserView)}>
+              Open in browser
+            </button>
+            <button
+              type="button"
+              className={`btn ${styles.accentOutline}`}
+              onClick={() =>
+                void run(
+                  () => api.resetBrowserViewLink().then(setStatus),
+                  "Link reset. Browsers paired before need to be paired again.",
+                )
+              }
+            >
+              Reset link
+            </button>
+          </div>
+        </>
+      )}
+    </section>
   );
 }

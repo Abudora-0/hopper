@@ -47,6 +47,7 @@ export function defaultData(): HopperData {
       startWithOS: false,
       rethemePerProvider: true,
       showNextResetInTray: true,
+      browserView: false,
       tags: ["Study", "Personal", "Work"],
     },
     ui: { lastProvider: "claude", tagFilter: null },

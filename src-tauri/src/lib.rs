@@ -3,6 +3,7 @@ mod commands;
 mod hop;
 mod platform;
 mod scheduler;
+mod server;
 mod settings;
 mod store;
 mod tray;
@@ -30,8 +31,9 @@ pub fn run() {
         .manage(tray::SwitcherBlur::default())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
-            app.manage(store::Store::open(dir));
             let handle = app.handle();
+            app.manage(server::BrowserView::new(handle, dir.clone()));
+            app.manage(store::Store::open(dir));
             tray::create(handle)?;
             settings::apply(handle);
             scheduler::start(handle);
@@ -48,6 +50,10 @@ pub fn run() {
             commands::open_account,
             commands::show_main,
             commands::quit_app,
+            commands::shortcut_errors,
+            commands::browser_view_status,
+            commands::open_browser_view,
+            commands::reset_browser_view_link,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Hopper")

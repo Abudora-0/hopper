@@ -19,11 +19,20 @@ export interface Snapshot {
   revision: number;
 }
 
+export interface BrowserViewStatus {
+  running: boolean;
+  url: string;
+  error: string | null;
+}
+
 export type WindowKind = "main" | "switcher";
+/** desktop: a Tauri window. browser: the browser view or PWA. preview: `pnpm dev` with sample data. */
+export type Host = "desktop" | "browser" | "preview";
 export type Unlisten = () => void;
 
-/** Everything the UI needs from its host. Tauri today, a local HTTP server in Phase 2. */
+/** Everything the UI needs from its host: Tauri, or the local HTTP server. */
 export interface HopperApi {
+  host: Host;
   windowKind(): WindowKind;
   getData(): Promise<Snapshot>;
   /** Rejects with "conflict" when baseRevision is stale. */
@@ -36,7 +45,12 @@ export interface HopperApi {
   onDataChanged(cb: (revision: number) => void): Promise<Unlisten>;
   onAccountsReady(cb: () => void): Promise<Unlisten>;
   onOpenPanel(cb: (panel: string) => void): Promise<Unlisten>;
+  getShortcutErrors(): Promise<string[]>;
   onShortcutErrors(cb: (errors: string[]) => void): Promise<Unlisten>;
+  // Browser view controls, only offered in the desktop app.
+  browserViewStatus(): Promise<BrowserViewStatus>;
+  openBrowserView(): Promise<void>;
+  resetBrowserViewLink(): Promise<BrowserViewStatus>;
   /** Panel requested when the window was created, e.g. "settings". */
   initialPanel(): string | null;
 }

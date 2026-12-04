@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { BrowserInfo, HopperApi, Snapshot } from "./types";
+import type { BrowserInfo, BrowserViewStatus, HopperApi, Snapshot } from "./types";
 
 declare global {
   interface Window {
@@ -12,6 +12,7 @@ declare global {
 export function createTauriApi(): HopperApi {
   const win = getCurrentWindow();
   return {
+    host: "desktop",
     windowKind: () => (win.label === "switcher" ? "switcher" : "main"),
     getData: () => invoke<Snapshot>("get_data"),
     saveData: (data, baseRevision) => invoke<number>("save_data", { data, baseRevision }),
@@ -23,7 +24,11 @@ export function createTauriApi(): HopperApi {
     onDataChanged: (cb) => listen<number>("data-changed", (e) => cb(e.payload)),
     onAccountsReady: (cb) => listen("accounts-ready", () => cb()),
     onOpenPanel: (cb) => listen<string>("open-panel", (e) => cb(e.payload)),
+    getShortcutErrors: () => invoke<string[]>("shortcut_errors"),
     onShortcutErrors: (cb) => listen<string[]>("shortcut-errors", (e) => cb(e.payload)),
+    browserViewStatus: () => invoke<BrowserViewStatus>("browser_view_status"),
+    openBrowserView: () => invoke("open_browser_view"),
+    resetBrowserViewLink: () => invoke<BrowserViewStatus>("reset_browser_view_link"),
     initialPanel: () => window.__HOPPER_PANEL__ ?? null,
   };
 }

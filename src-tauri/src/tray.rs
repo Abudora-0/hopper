@@ -22,6 +22,8 @@ pub struct SwitcherBlur(Mutex<Option<Instant>>);
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let menu = MenuBuilder::new(app)
         .text("open", "Open Hopper")
+        // Linux tray icons report no clicks, so the switcher needs a menu entry.
+        .text("switcher", "Quick switcher")
         .text("hop", "Hop to next")
         .separator()
         .text("quit", "Quit Hopper")
@@ -34,6 +36,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => show_main(app, None),
+            "switcher" => toggle_switcher(app),
             "hop" => actions::hop_next(app),
             "quit" => app.exit(0),
             _ => {}

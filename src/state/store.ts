@@ -107,4 +107,5 @@ async function sync(): Promise<void> {
     if (revision !== useApp.getState().revision) void useApp.getState().load();
   });
   await api.onShortcutErrors((errors) => useApp.setState({ shortcutErrors: errors }));
+  useApp.setState({ shortcutErrors: await api.getShortcutErrors() });
 }

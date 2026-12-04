@@ -1,5 +1,5 @@
-//! Applies the settings that live outside the webview: global shortcuts and
-//! start with OS. Re-applied only when they change.
+//! Applies the settings that live outside the webview: global shortcuts,
+//! start with OS and the browser view. Re-applied only when they change.
 
 use std::sync::Mutex;
 
@@ -8,12 +8,18 @@ use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use crate::store::{SettingsView, Shortcuts, Store};
-use crate::{actions, tray};
+use crate::{actions, platform, server, tray};
 
 #[derive(Default)]
 pub struct Applied {
     settings: Mutex<Option<SettingsView>>,
     shortcuts: Mutex<Option<(Option<Shortcut>, Option<Shortcut>)>>,
+    /// Kept so windows opened later can still show why a shortcut failed.
+    errors: Mutex<Vec<String>>,
+}
+
+pub fn shortcut_errors(app: &AppHandle) -> Vec<String> {
+    app.state::<Applied>().errors.lock().unwrap().clone()
 }
 
 pub fn apply(app: &AppHandle) {
@@ -33,13 +39,16 @@ pub fn apply(app: &AppHandle) {
             eprintln!("autostart: {e}");
         }
     }
+    if last.as_ref().map(|s| s.browser_view) != Some(settings.browser_view) {
+        server::set_enabled(app, settings.browser_view);
+    }
     *last = Some(settings);
 }
 
 fn register_shortcuts(app: &AppHandle, shortcuts: &Shortcuts) {
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
-    let mut errors = Vec::new();
+    let mut errors: Vec<String> = platform::shortcut_limitation().into_iter().map(String::from).collect();
     let mut register = |label: &str, text: &str| -> Option<Shortcut> {
         if text.is_empty() {
             return None;
@@ -61,7 +70,9 @@ fn register_shortcuts(app: &AppHandle, shortcuts: &Shortcuts) {
     };
     let hop = register("Hop to next", &shortcuts.hop);
     let switcher = register("Open the switcher", &shortcuts.switcher);
-    *app.state::<Applied>().shortcuts.lock().unwrap() = Some((hop, switcher));
+    let applied = app.state::<Applied>();
+    *applied.shortcuts.lock().unwrap() = Some((hop, switcher));
+    *applied.errors.lock().unwrap() = errors.clone();
     let _ = app.emit("shortcut-errors", errors);
 }
 

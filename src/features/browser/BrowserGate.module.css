@@ -1,0 +1,50 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 32px;
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, var(--brand-1) 14%, transparent), transparent),
+    radial-gradient(50% 45% at 85% 20%, color-mix(in srgb, var(--brand-3) 16%, transparent), transparent),
+    radial-gradient(55% 50% at 60% 95%, color-mix(in srgb, var(--brand-2) 14%, transparent), transparent),
+    var(--bg);
+}
+
+.card {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 520px;
+  padding: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-dock);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.card h1 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-brand);
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.card :global(.btn) {
+  margin-top: 8px;
+}

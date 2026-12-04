@@ -133,6 +133,7 @@ pub struct SettingsView {
     pub play_sound: bool,
     pub start_with_os: bool,
     pub show_next_reset_in_tray: bool,
+    pub browser_view: bool,
 }
 
 impl Default for SettingsView {
@@ -143,6 +144,7 @@ impl Default for SettingsView {
             play_sound: false,
             start_with_os: false,
             show_next_reset_in_tray: true,
+            browser_view: false,
         }
     }
 }

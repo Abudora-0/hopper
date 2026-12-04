@@ -19,11 +19,13 @@ pub const BROWSERS: &[ChromiumBrowser] = &[
         exe: ExeSpec {
             app_paths_key: "brave.exe",
             windows_rel: &["BraveSoftware\\Brave-Browser\\Application\\brave.exe"],
-            linux_bins: &["brave-browser", "brave", "brave-browser-stable"],
+            linux_bins: &["brave-browser", "brave-browser-stable", "brave"],
+            flatpak_id: "com.brave.Browser",
         },
         data_dir: DataDirSpec {
-            windows: "BraveSoftware\\Brave-Browser\\User Data",
-            linux: "BraveSoftware/Brave-Browser",
+            windows: ("LOCALAPPDATA", "BraveSoftware\\Brave-Browser\\User Data"),
+            linux_config: "BraveSoftware/Brave-Browser",
+            linux_home: "",
         },
     },
     ChromiumBrowser {
@@ -33,8 +35,13 @@ pub const BROWSERS: &[ChromiumBrowser] = &[
             app_paths_key: "msedge.exe",
             windows_rel: &["Microsoft\\Edge\\Application\\msedge.exe"],
             linux_bins: &["microsoft-edge", "microsoft-edge-stable"],
+            flatpak_id: "com.microsoft.Edge",
         },
-        data_dir: DataDirSpec { windows: "Microsoft\\Edge\\User Data", linux: "microsoft-edge" },
+        data_dir: DataDirSpec {
+            windows: ("LOCALAPPDATA", "Microsoft\\Edge\\User Data"),
+            linux_config: "microsoft-edge",
+            linux_home: "",
+        },
     },
     ChromiumBrowser {
         kind: "chrome",
@@ -43,8 +50,13 @@ pub const BROWSERS: &[ChromiumBrowser] = &[
             app_paths_key: "chrome.exe",
             windows_rel: &["Google\\Chrome\\Application\\chrome.exe"],
             linux_bins: &["google-chrome", "google-chrome-stable"],
+            flatpak_id: "com.google.Chrome",
         },
-        data_dir: DataDirSpec { windows: "Google\\Chrome\\User Data", linux: "google-chrome" },
+        data_dir: DataDirSpec {
+            windows: ("LOCALAPPDATA", "Google\\Chrome\\User Data"),
+            linux_config: "google-chrome",
+            linux_home: "",
+        },
     },
 ];
 

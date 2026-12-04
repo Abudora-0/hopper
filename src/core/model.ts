@@ -47,6 +47,8 @@ export const settingsSchema = z.object({
   startWithOS: z.boolean(),
   rethemePerProvider: z.boolean(),
   showNextResetInTray: z.boolean(),
+  /** Serve the UI on 127.0.0.1 for a browser tab or PWA. */
+  browserView: z.boolean().default(false),
   tags: z.array(z.string()),
 });
 

@@ -84,7 +84,13 @@ const BROWSERS: BrowserInfo[] = [
   },
   { kind: "edge", name: "Edge", installed: true, supported: true, profiles: [{ dir: "Default", name: "Profile 1" }] },
   { kind: "chrome", name: "Chrome", installed: false, supported: true, profiles: [] },
-  { kind: "firefox", name: "Firefox", installed: true, supported: false, profiles: [] },
+  {
+    kind: "firefox",
+    name: "Firefox",
+    installed: true,
+    supported: true,
+    profiles: [{ dir: "Profiles/a1b2c3d4.default-release", name: "default-release" }],
+  },
 ];
 
 export function createMockApi(): HopperApi {
@@ -98,6 +104,7 @@ export function createMockApi(): HopperApi {
   const noop = async () => () => {};
 
   return {
+    host: "preview",
     windowKind: () => (params.get("view") === "switcher" ? "switcher" : "main"),
     getData: async () => ({ data: read(), revision }),
     saveData: async (data, base) => {
@@ -127,7 +134,15 @@ export function createMockApi(): HopperApi {
     },
     onAccountsReady: noop,
     onOpenPanel: noop,
+    getShortcutErrors: async () => [],
     onShortcutErrors: noop,
+    browserViewStatus: async () => ({
+      running: (read() as HopperData).settings.browserView,
+      url: "http://127.0.0.1:47821",
+      error: null,
+    }),
+    openBrowserView: async () => {},
+    resetBrowserViewLink: async () => ({ running: true, url: "http://127.0.0.1:47821", error: null }),
     initialPanel: () => params.get("panel"),
   };
 }

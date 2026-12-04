@@ -1,16 +1,24 @@
+use std::ffi::c_void;
 use std::os::windows::process::CommandExt;
+use std::ptr::{null, null_mut};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 
-use super::ExeSpec;
+use super::{DataDirSpec, ExeSpec, Install};
 
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
-pub fn find_exe(spec: &ExeSpec) -> Option<PathBuf> {
+pub fn find_install(exe: &ExeSpec, data: &DataDirSpec) -> Option<Install> {
+    let (var, rel) = data.windows;
+    let data_dir = std::env::var_os(var).map(|base| Path::new(&base).join(rel)).filter(|d| d.is_dir());
+    Some(Install { exe: find_exe(exe)?, data_dir })
+}
+
+fn find_exe(spec: &ExeSpec) -> Option<PathBuf> {
     from_app_paths(spec.app_paths_key).or_else(|| {
         ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]
             .iter()
@@ -32,9 +40,23 @@ fn from_app_paths(key: &str) -> Option<PathBuf> {
 
 const ASFW_ANY: u32 = u32::MAX;
 
+const SW_SHOWNORMAL: i32 = 1;
+
 #[link(name = "user32")]
 unsafe extern "system" {
     fn AllowSetForegroundWindow(process_id: u32) -> i32;
+}
+
+#[link(name = "shell32")]
+unsafe extern "system" {
+    fn ShellExecuteW(
+        hwnd: *mut c_void,
+        operation: *const u16,
+        file: *const u16,
+        parameters: *const u16,
+        directory: *const u16,
+        show: i32,
+    ) -> isize;
 }
 
 /// No console flash, and the browser outlives Hopper.
@@ -46,4 +68,17 @@ pub fn detach(cmd: &mut Command) {
     unsafe {
         AllowSetForegroundWindow(ASFW_ANY);
     }
+}
+
+/// Hands a link to the default browser, the same way Explorer would.
+pub fn open_url(url: &str) -> Result<(), String> {
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (operation, file) = (wide("open"), wide(url));
+    // SAFETY: both strings are NUL-terminated and outlive the call.
+    let code = unsafe {
+        AllowSetForegroundWindow(ASFW_ANY);
+        ShellExecuteW(null_mut(), operation.as_ptr(), file.as_ptr(), null(), null(), SW_SHOWNORMAL)
+    };
+    // Values above 32 mean success.
+    if code > 32 { Ok(()) } else { Err(format!("Could not open the link (error {code}).")) }
 }

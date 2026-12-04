@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import { BrowserGate } from "./features/browser/BrowserGate";
 import { MainWindow } from "./features/main/MainWindow";
 import { TraySwitcher } from "./features/tray/TraySwitcher";
 import { startSync, useApp } from "./state/store";
@@ -14,7 +15,7 @@ export default function App() {
     startSync().catch((e) => setError(String(e)));
   }, []);
 
-  if (error) return <p style={{ padding: 32 }}>Hopper could not load its data: {error}</p>;
+  if (error) return <BrowserGate error={error} />;
   if (!data) return null;
 
   return (
