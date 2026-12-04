@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { BrowserInfo, BrowserViewStatus, HopperApi, Snapshot } from "./types";
+import type { BrowserInfo, BrowserViewStatus, HopperApi, ShortcutError, Snapshot } from "./types";
 
 declare global {
   interface Window {
@@ -24,8 +24,8 @@ export function createTauriApi(): HopperApi {
     onDataChanged: (cb) => listen<number>("data-changed", (e) => cb(e.payload)),
     onAccountsReady: (cb) => listen("accounts-ready", () => cb()),
     onOpenPanel: (cb) => listen<string>("open-panel", (e) => cb(e.payload)),
-    getShortcutErrors: () => invoke<string[]>("shortcut_errors"),
-    onShortcutErrors: (cb) => listen<string[]>("shortcut-errors", (e) => cb(e.payload)),
+    getShortcutErrors: () => invoke<ShortcutError[]>("shortcut_errors"),
+    onShortcutErrors: (cb) => listen<ShortcutError[]>("shortcut-errors", (e) => cb(e.payload)),
     readBrief: (id) => invoke<string>("read_brief", { id }),
     writeBrief: (id, text) => invoke("write_brief", { id, text }),
     deleteBrief: (id) => invoke("delete_brief", { id }),

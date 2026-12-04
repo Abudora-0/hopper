@@ -164,7 +164,7 @@ pub struct Shortcuts {
 
 impl Default for Shortcuts {
     fn default() -> Self {
-        Shortcuts { hop: "Ctrl+Alt+Space".into(), switcher: "Ctrl+Shift+H".into(), shuttle: "Ctrl+Alt+Shift+C".into() }
+        Shortcuts { hop: "Ctrl+Alt+H".into(), switcher: "Ctrl+Shift+H".into(), shuttle: "Ctrl+Alt+Shift+C".into() }
     }
 }
 

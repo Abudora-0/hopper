@@ -218,7 +218,9 @@
 }
 
 .body :global(.shortcut-key) {
+  flex: none;
   min-width: 150px;
+  white-space: nowrap;
   min-height: 52px;
   padding: 0 18px;
   border: 2px solid var(--border);
@@ -227,6 +229,29 @@
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
+}
+
+.body :global(.shortcut-text) {
+  display: grid;
+  gap: 4px;
+}
+
+.body :global(.shortcut-error) {
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.body :global(.shortcut-row[data-error="true"]) {
+  padding: 10px 0;
+}
+
+.body :global(.shortcut-row[data-error="true"] .shortcut-key) {
+  border-color: #d92d20;
+  background: #fdecea;
+  color: #7a1610;
+  text-decoration: line-through;
 }
 
 .body :global(.shortcut-key[data-recording="true"]) {

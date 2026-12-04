@@ -40,7 +40,7 @@ pub fn quit_app(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn shortcut_errors(app: AppHandle) -> Vec<String> {
+pub fn shortcut_errors(app: AppHandle) -> Vec<settings::ShortcutError> {
     settings::shortcut_errors(&app)
 }
 

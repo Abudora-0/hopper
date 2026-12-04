@@ -3,6 +3,7 @@
 
 use std::sync::Mutex;
 
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
@@ -15,7 +16,7 @@ pub struct Applied {
     settings: Mutex<Option<SettingsView>>,
     shortcuts: Mutex<Option<Registered>>,
     /// Kept so windows opened later can still show why a shortcut failed.
-    errors: Mutex<Vec<String>>,
+    errors: Mutex<Vec<ShortcutError>>,
 }
 
 #[derive(Clone, Copy)]
@@ -25,7 +26,15 @@ struct Registered {
     shuttle: Option<Shortcut>,
 }
 
-pub fn shortcut_errors(app: &AppHandle) -> Vec<String> {
+/// Why a shortcut is not active. `field` names the setting, or is None
+/// when no shortcut can work at all.
+#[derive(Clone, Serialize)]
+pub struct ShortcutError {
+    field: Option<&'static str>,
+    message: String,
+}
+
+pub fn shortcut_errors(app: &AppHandle) -> Vec<ShortcutError> {
     app.state::<Applied>().errors.lock().unwrap().clone()
 }
 
@@ -55,30 +64,40 @@ pub fn apply(app: &AppHandle) {
 fn register_shortcuts(app: &AppHandle, shortcuts: &Shortcuts) {
     let gs = app.global_shortcut();
     let _ = gs.unregister_all();
-    let mut errors: Vec<String> = platform::shortcut_limitation().into_iter().map(String::from).collect();
-    let mut register = |label: &str, text: &str| -> Option<Shortcut> {
+    let mut errors: Vec<ShortcutError> = platform::shortcut_limitation()
+        .map(|m| ShortcutError { field: None, message: m.into() })
+        .into_iter()
+        .collect();
+    let mut active: Vec<(Shortcut, &str)> = Vec::new();
+    let mut register = |field: &'static str, label: &'static str, text: &str| -> Option<Shortcut> {
         if text.is_empty() {
             return None;
         }
-        let parsed = match text.parse::<Shortcut>() {
-            Ok(s) => s,
-            Err(e) => {
-                errors.push(format!("{label}: {e}"));
-                return None;
-            }
+        let mut fail = |message: String| errors.push(ShortcutError { field: Some(field), message });
+        let Ok(parsed) = text.parse::<Shortcut>() else {
+            fail(format!("Hopper does not understand {text}. Record it again."));
+            return None;
         };
+        if let Some((_, other)) = active.iter().find(|(s, _)| *s == parsed) {
+            fail(format!("Already used for \"{other}\". Pick a different one."));
+            return None;
+        }
         match gs.register(parsed) {
-            Ok(()) => Some(parsed),
+            Ok(()) => {
+                active.push((parsed, label));
+                Some(parsed)
+            }
             Err(e) => {
-                errors.push(format!("{label} ({text}) is taken by another app: {e}"));
+                eprintln!("shortcut {text}: {e}");
+                fail("Another app already uses this shortcut. Pick a different one.".into());
                 None
             }
         }
     };
     let registered = Registered {
-        hop: register("Hop to next", &shortcuts.hop),
-        switcher: register("Open the switcher", &shortcuts.switcher),
-        shuttle: register("Wrap copied reply", &shortcuts.shuttle),
+        hop: register("hop", "Hop to next available", &shortcuts.hop),
+        switcher: register("switcher", "Open the switcher", &shortcuts.switcher),
+        shuttle: register("shuttle", "Wrap copied reply as context", &shortcuts.shuttle),
     };
     let applied = app.state::<Applied>();
     *applied.shortcuts.lock().unwrap() = Some(registered);

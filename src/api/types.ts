@@ -25,6 +25,12 @@ export interface BrowserViewStatus {
   error: string | null;
 }
 
+/** Why a global shortcut is not active. field is null when no shortcut can work at all. */
+export interface ShortcutError {
+  field: "hop" | "switcher" | "shuttle" | null;
+  message: string;
+}
+
 export type WindowKind = "main" | "switcher";
 /** desktop: a Tauri window. browser: the browser view or PWA. preview: `pnpm dev` with sample data. */
 export type Host = "desktop" | "browser" | "preview";
@@ -45,8 +51,8 @@ export interface HopperApi {
   onDataChanged(cb: (revision: number) => void): Promise<Unlisten>;
   onAccountsReady(cb: () => void): Promise<Unlisten>;
   onOpenPanel(cb: (panel: string) => void): Promise<Unlisten>;
-  getShortcutErrors(): Promise<string[]>;
-  onShortcutErrors(cb: (errors: string[]) => void): Promise<Unlisten>;
+  getShortcutErrors(): Promise<ShortcutError[]>;
+  onShortcutErrors(cb: (errors: ShortcutError[]) => void): Promise<Unlisten>;
   /** Project brief markdown; empty when none was written yet. */
   readBrief(id: string): Promise<string>;
   writeBrief(id: string, text: string): Promise<void>;

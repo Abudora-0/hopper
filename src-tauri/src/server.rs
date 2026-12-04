@@ -272,7 +272,7 @@ async fn browsers() -> Result<Json<Vec<platform::BrowserInfo>>, ApiError> {
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
 }
 
-async fn shortcut_errors(State(app): State<AppHandle>) -> Json<Vec<String>> {
+async fn shortcut_errors(State(app): State<AppHandle>) -> Json<Vec<settings::ShortcutError>> {
     Json(settings::shortcut_errors(&app))
 }
 

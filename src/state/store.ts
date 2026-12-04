@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api, type BrowserInfo } from "../api";
+import { api, type BrowserInfo, type ShortcutError } from "../api";
 import { parseData } from "../core/data";
 import type { HopperData } from "../core/model";
 
@@ -13,7 +13,7 @@ interface AppState {
   data: HopperData | null;
   revision: number;
   browsers: BrowserInfo[];
-  shortcutErrors: string[];
+  shortcutErrors: ShortcutError[];
   toast: Toast | null;
   load(): Promise<void>;
   /** Applies a change to the latest data and saves it, retrying once on a conflict. */

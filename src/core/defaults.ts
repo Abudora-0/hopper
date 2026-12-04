@@ -62,7 +62,7 @@ export function defaultData(): HopperData {
     providers: structuredClone(DEFAULT_PROVIDERS),
     settings: {
       defaultBrowser: "brave",
-      shortcuts: { hop: "Ctrl+Alt+Space", switcher: "Ctrl+Shift+H", shuttle: "Ctrl+Alt+Shift+C" },
+      shortcuts: { hop: "Ctrl+Alt+H", switcher: "Ctrl+Shift+H", shuttle: "Ctrl+Alt+Shift+C" },
       notifyOnReady: true,
       playSound: false,
       startWithOS: false,

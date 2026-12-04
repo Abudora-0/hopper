@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 
 const MODIFIER_CODES = new Set(["ControlLeft", "ControlRight", "AltLeft", "AltRight", "ShiftLeft", "ShiftRight", "MetaLeft", "MetaRight"]);
 
@@ -18,17 +18,37 @@ function toAccelerator(e: KeyboardEvent): string | null {
   return [...mods, key].join("+");
 }
 
-export function ShortcutField({ label, value, onChange }: { label: string; value: string; onChange(v: string): void }) {
+export function ShortcutField({
+  label,
+  value,
+  error,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  /** Why this shortcut is not active, if it is not. */
+  error?: string;
+  onChange(v: string): void;
+}) {
   const [recording, setRecording] = useState(false);
+  const errorId = useId();
 
   return (
-    <div className="shortcut-row">
-      <span className="toggle-label">{label}</span>
+    <div className="shortcut-row" data-error={!!error}>
+      <span className="shortcut-text">
+        <span className="toggle-label">{label}</span>
+        {error && (
+          <span className="shortcut-error" id={errorId}>
+            {error}
+          </span>
+        )}
+      </span>
       <button
         type="button"
         className="shortcut-key"
         data-recording={recording}
         aria-label={`${label}: ${value || "none"}. Press to change.`}
+        aria-describedby={error ? errorId : undefined}
         onClick={() => setRecording(true)}
         onBlur={() => setRecording(false)}
         onKeyDown={(e) => {

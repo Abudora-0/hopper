@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { api, type BrowserViewStatus } from "../../api";
+import { api, type BrowserViewStatus, type ShortcutError } from "../../api";
 import { presetResetAt, presetShortLabel } from "../../core/cooldown";
 import { exportAccounts, importAccounts } from "../../core/data";
 import { BROWSER_KINDS, type BrowserKind, type HopperData, type Preset, type ProviderId, type Settings } from "../../core/model";
@@ -41,6 +41,8 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
   const [adding, setAdding] = useState<ProviderId | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const s = data.settings;
+  const shortcutError = (field: ShortcutError["field"]) => shortcutErrors.find((e) => e.field === field)?.message;
+  const generalShortcutErrors = shortcutErrors.filter((e) => e.field === null);
 
   useEffect(() => {
     void scanBrowsers();
@@ -223,22 +225,25 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
             <ShortcutField
               label="Hop to next available"
               value={s.shortcuts.hop}
+              error={shortcutError("hop")}
               onChange={(hop) => setSettings({ shortcuts: { ...s.shortcuts, hop } })}
             />
             <ShortcutField
               label="Open the switcher"
               value={s.shortcuts.switcher}
+              error={shortcutError("switcher")}
               onChange={(switcher) => setSettings({ shortcuts: { ...s.shortcuts, switcher } })}
             />
             <ShortcutField
               label="Wrap copied reply as context"
               value={s.shortcuts.shuttle}
+              error={shortcutError("shuttle")}
               onChange={(shuttle) => setSettings({ shortcuts: { ...s.shortcuts, shuttle } })}
             />
-            {shortcutErrors.length > 0 && (
+            {generalShortcutErrors.length > 0 && (
               <ul className={styles.errors} role="alert">
-                {shortcutErrors.map((e) => (
-                  <li key={e}>{e}</li>
+                {generalShortcutErrors.map((e) => (
+                  <li key={e.message}>{e.message}</li>
                 ))}
               </ul>
             )}

@@ -30,6 +30,8 @@ export function MainWindow({ data }: { data: HopperData }) {
   const now = useNow(10_000, data);
   const update = useApp((s) => s.update);
   const open = useApp((s) => s.open);
+  // Hide the shortcut hint when pressing it would do nothing.
+  const hopShortcutFailed = useApp((s) => s.shortcutErrors.some((e) => e.field === "hop" || e.field === null));
   const [panel, setPanel] = useState<Panel>(() => namedPanel(api.initialPanel()));
 
   useEffect(() => {
@@ -148,7 +150,7 @@ export function MainWindow({ data }: { data: HopperData }) {
           next={next}
           readyOthers={readyAll}
           nextResetAt={nextBack}
-          hopShortcut={data.settings.shortcuts.hop}
+          hopShortcut={hopShortcutFailed ? "" : data.settings.shortcuts.hop}
           canLimitHit={!!limitTarget}
           onHop={() => next && void open(next.id)}
           onLimitHit={() => limitTarget && setPanel({ kind: "limit", id: limitTarget.id })}

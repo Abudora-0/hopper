@@ -1,5 +1,5 @@
 import { createSseParser } from "./sse";
-import type { BrowserInfo, HopperApi, Snapshot, Unlisten } from "./types";
+import type { BrowserInfo, HopperApi, ShortcutError, Snapshot, Unlisten } from "./types";
 
 // Talks to the server Hopper runs on 127.0.0.1 when the browser view is on.
 
@@ -97,8 +97,8 @@ export function createHttpApi(): HopperApi {
     onDataChanged: (cb) => on("data-changed", (d) => cb(Number(d))),
     onAccountsReady: (cb) => on("accounts-ready", () => cb()),
     onOpenPanel: () => Promise.resolve(() => {}),
-    getShortcutErrors: () => request<string[]>("GET", "shortcut-errors"),
-    onShortcutErrors: (cb) => on("shortcut-errors", (d) => cb(JSON.parse(d) as string[])),
+    getShortcutErrors: () => request<ShortcutError[]>("GET", "shortcut-errors"),
+    onShortcutErrors: (cb) => on("shortcut-errors", (d) => cb(JSON.parse(d) as ShortcutError[])),
     readBrief: (id) => request<string>("GET", `briefs/${encodeURIComponent(id)}`),
     writeBrief: (id, text) => request("PUT", `briefs/${encodeURIComponent(id)}`, { text }),
     deleteBrief: (id) => request("DELETE", `briefs/${encodeURIComponent(id)}`),
