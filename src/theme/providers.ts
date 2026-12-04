@@ -1,4 +1,5 @@
-export type ProviderId = "claude" | "chatgpt" | "gemini";
+import type { CSSProperties } from "react";
+import type { ProviderId } from "../core/model";
 
 export interface ProviderTheme {
   /** Gradient start. */
@@ -49,20 +50,32 @@ export const PROVIDER_THEMES: Record<ProviderId, ProviderTheme> = {
   },
 };
 
-export const PROVIDER_IDS = Object.keys(PROVIDER_THEMES) as ProviderId[];
+/** Used when "Re-theme for each provider" is off. */
+export const NEUTRAL_THEME: ProviderTheme = {
+  a: "#8A80FF",
+  b: "#C3BCFF",
+  deep: "#5A4DF0",
+  ink: "#1A1424",
+  muted: "#5C5566",
+  soft: "#ECEAFB",
+  track: "#D6D2FB",
+  displayFont: "'Sora Variable', system-ui, sans-serif",
+};
 
-/** CSS custom properties for a provider, scoped to whatever element receives them. */
-export function providerCssVars(id: ProviderId): Record<string, string> {
-  const t = PROVIDER_THEMES[id];
+export function themeVars(theme: ProviderTheme): CSSProperties {
   return {
-    "--p-a": t.a,
-    "--p-b": t.b,
-    "--p-deep": t.deep,
-    "--p-ink": t.ink,
-    "--p-muted": t.muted,
-    "--p-soft": t.soft,
-    "--p-track": t.track,
-    "--p-gradient": `linear-gradient(135deg, ${t.a}, ${t.b})`,
-    "--font-display": t.displayFont,
-  };
+    "--p-a": theme.a,
+    "--p-b": theme.b,
+    "--p-deep": theme.deep,
+    "--p-ink": theme.ink,
+    "--p-muted": theme.muted,
+    "--p-soft": theme.soft,
+    "--p-track": theme.track,
+    "--p-gradient": `linear-gradient(135deg, ${theme.a}, ${theme.b})`,
+    "--font-display": theme.displayFont,
+  } as CSSProperties;
+}
+
+export function providerVars(id: ProviderId): CSSProperties {
+  return themeVars(PROVIDER_THEMES[id]);
 }

@@ -1,0 +1,123 @@
+.rail {
+  display: flex;
+  flex: 0 0 120px;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 0 24px;
+  background: var(--p-ink);
+  color: #fff;
+  transition: background-color 300ms var(--ease);
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  margin-bottom: 32px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff;
+}
+
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  border-radius: 24px;
+  background: var(--p-gradient);
+  color: var(--p-ink);
+  filter: saturate(0.7) brightness(0.82);
+  transition:
+    width 200ms var(--ease),
+    height 200ms var(--ease),
+    filter 200ms var(--ease);
+}
+
+.tile:hover .square {
+  filter: none;
+}
+
+.selected .square {
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+  filter: none;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 12px 32px rgb(0 0 0 / 0.35);
+}
+
+/* Little tab that joins the selected tile to the stage. */
+.selected .square::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -22px;
+  width: 16px;
+  height: 40px;
+  border-radius: 10px 0 0 10px;
+  background: var(--p-soft);
+  transform: translateY(-50%);
+}
+
+.badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 2px solid var(--p-ink);
+  border-radius: var(--radius-pill);
+  background: #d9d6df;
+  color: #1a1424;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.selected .badge {
+  background: #fff;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-top: auto;
+  border: none;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+.settings:hover {
+  background: rgb(255 255 255 / 0.2);
+}

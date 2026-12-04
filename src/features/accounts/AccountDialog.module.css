@@ -1,0 +1,154 @@
+.providers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.provider {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 96px;
+  border: 3px solid transparent;
+  border-radius: 22px;
+  background: var(--p-gradient);
+  color: var(--p-ink);
+  font-size: 16px;
+  font-weight: 700;
+  opacity: 0.75;
+  transition:
+    opacity 150ms var(--ease),
+    box-shadow 150ms var(--ease);
+}
+
+.provider:hover {
+  opacity: 1;
+}
+
+.provider[aria-checked="true"] {
+  opacity: 1;
+  border-color: #fff;
+  box-shadow: 0 0 0 3px var(--p-deep);
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tagChip {
+  background: var(--p-soft);
+}
+
+.newTag {
+  width: 160px;
+  min-height: var(--tap);
+  border-radius: var(--radius-pill);
+}
+
+/* Float lets the legend take part in normal layout so it can be a flex row. */
+.legendRow {
+  display: flex;
+  float: left;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.legendRow + * {
+  clear: both;
+}
+
+.legendRow :global(.field-label) {
+  margin: 0;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--p-muted);
+  font-size: 15px;
+}
+
+.rescan {
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: none;
+  background: none;
+  color: var(--p-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profiles {
+  display: grid;
+  gap: 10px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 2px solid var(--p-track);
+  border-radius: var(--radius-md);
+  background: #fff;
+  cursor: pointer;
+}
+
+.profile:hover {
+  border-color: color-mix(in srgb, var(--p-track) 40%, var(--p-deep));
+}
+
+.profile[data-checked="true"] {
+  border-color: var(--p-deep);
+  background: var(--p-soft);
+}
+
+.profileDir {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profileName {
+  margin-left: auto;
+  color: var(--p-muted);
+  font-size: 15px;
+}
+
+.empty {
+  margin: 0;
+  padding: 16px 18px;
+  border: 2px dashed var(--p-track);
+  border-radius: var(--radius-md);
+  color: var(--p-muted);
+}
+
+.warn {
+  margin: 10px 0 0;
+  color: #b42318;
+  font-size: 15px;
+  font-weight: 600;
+}

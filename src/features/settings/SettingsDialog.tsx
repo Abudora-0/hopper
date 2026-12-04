@@ -1,0 +1,288 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { presetResetAt, presetShortLabel } from "../../core/cooldown";
+import { exportAccounts, importAccounts } from "../../core/data";
+import { BROWSER_KINDS, type BrowserKind, type HopperData, type Preset, type ProviderId, type Settings } from "../../core/model";
+import { Dialog, Select, Toggle } from "../../components/controls";
+import { CloseIcon, PlusIcon } from "../../components/icons";
+import { HopperLogo } from "../../components/marks/HopperLogo";
+import { ProviderTile } from "../../components/ProviderTile";
+import { useApp } from "../../state/store";
+import { providerVars } from "../../theme/providers";
+import { ShortcutField } from "./ShortcutField";
+import styles from "./SettingsDialog.module.css";
+
+const PRESET_CHOICES: Preset[] = [
+  ...[1, 2, 3, 4, 5, 6, 8, 12, 24].map((hours) => ({ kind: "hours" as const, hours })),
+  { kind: "tomorrow", time: "09:00" },
+];
+
+const samePreset = (a: Preset, b: Preset) =>
+  a.kind === b.kind && (a.kind === "hours" ? a.hours === (b as typeof a).hours : true);
+
+const isWindows = navigator.userAgent.includes("Windows");
+
+export function SettingsDialog({ open, data, onClose }: { open: boolean; data: HopperData; onClose(): void }) {
+  const titleId = useId();
+  return (
+    <Dialog open={open} onClose={onClose} labelledBy={titleId} className={styles.dialog}>
+      <SettingsBody data={data} onClose={onClose} titleId={titleId} />
+    </Dialog>
+  );
+}
+
+function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose(): void; titleId: string }) {
+  const update = useApp((s) => s.update);
+  const browsers = useApp((s) => s.browsers);
+  const scanBrowsers = useApp((s) => s.scanBrowsers);
+  const shortcutErrors = useApp((s) => s.shortcutErrors);
+  const showToast = useApp((s) => s.showToast);
+  const [adding, setAdding] = useState<ProviderId | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const s = data.settings;
+
+  useEffect(() => {
+    void scanBrowsers();
+  }, [scanBrowsers]);
+
+  const setSettings = (patch: Partial<Settings>) => update((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
+
+  const setPresets = (id: ProviderId, change: (presets: Preset[]) => Preset[]) =>
+    update((d) => ({
+      ...d,
+      providers: d.providers.map((p) => (p.id === id ? { ...p, cooldownPresets: change(p.cooldownPresets) } : p)),
+    }));
+
+  const exportFile = () => {
+    const blob = new Blob([exportAccounts(data, Date.now())], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hopper-accounts-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      let summary = "";
+      await update((d) => {
+        const result = importAccounts(d, text);
+        summary = `Imported ${result.added} new and updated ${result.updated} accounts.`;
+        return result.data;
+      });
+      showToast(summary);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), "error");
+    }
+  };
+
+  const found = browsers.filter((b) => b.installed).map((b) => b.name);
+  const usedTags = new Set(data.accounts.map((a) => a.tag));
+
+  return (
+    <div className={styles.body}>
+      <header className={styles.header}>
+        <HopperLogo size={44} variant="mono" title="" />
+        <h2 id={titleId}>Settings</h2>
+        <button type="button" className={styles.close} onClick={onClose} aria-label="Close settings">
+          <CloseIcon size={24} />
+        </button>
+      </header>
+
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <section className={styles.card}>
+            <h3>Cooldown presets</h3>
+            <p className={styles.cardHint}>The quick choices shown in the Limit hit dialog</p>
+            {data.providers.map((p) => (
+              <div key={p.id} className={styles.presetRow} style={providerVars(p.id)}>
+                <ProviderTile provider={p.id} size={52} />
+                <span className={styles.presetName}>{p.name}</span>
+                <ul className={styles.presetChips} aria-label={`${p.name} presets`}>
+                  {p.cooldownPresets.map((preset, i) => (
+                    <li key={i}>
+                      <button
+                        type="button"
+                        className={styles.presetChip}
+                        aria-label={`Remove ${presetShortLabel(preset)} from ${p.name}`}
+                        title="Remove"
+                        onClick={() => setPresets(p.id, (list) => list.filter((_, j) => j !== i))}
+                      >
+                        {presetShortLabel(preset)}
+                        <CloseIcon size={14} className={styles.chipX} />
+                      </button>
+                    </li>
+                  ))}
+                  <li className={styles.addWrap}>
+                    <button
+                      type="button"
+                      className={styles.addPreset}
+                      aria-label={`Add a preset for ${p.name}`}
+                      aria-expanded={adding === p.id}
+                      onClick={() => setAdding(adding === p.id ? null : p.id)}
+                    >
+                      <PlusIcon size={18} />
+                    </button>
+                    {adding === p.id && (
+                      <div className={`menu ${styles.presetMenu}`} role="menu">
+                        {PRESET_CHOICES.filter((c) => !p.cooldownPresets.some((x) => samePreset(x, c))).map((choice, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setAdding(null);
+                              void setPresets(p.id, (list) =>
+                                [...list, choice].sort((a, b) => presetResetAt(a, 0) - presetResetAt(b, 0)),
+                              );
+                            }}
+                          >
+                            {choice.kind === "tomorrow" ? "Tomorrow, 9:00" : presetShortLabel(choice)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                </ul>
+              </div>
+            ))}
+          </section>
+
+          <section className={styles.card}>
+            <h3>Browsers</h3>
+            <label className={styles.inlineField}>
+              <span className="toggle-label">Default browser</span>
+              <Select
+                className={styles.browserSelect}
+                value={s.defaultBrowser}
+                onChange={(e) => setSettings({ defaultBrowser: e.target.value as BrowserKind })}
+              >
+                {BROWSER_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {browsers.find((b) => b.kind === kind)?.name ?? kind}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <div className={styles.inlineField}>
+              <span className={styles.found}>{found.length ? `Found: ${found.join(" · ")}` : "No browsers found yet"}</span>
+              <button
+                type="button"
+                className={`btn ${styles.accentOutline}`}
+                onClick={async () => {
+                  await scanBrowsers();
+                  showToast("Browser profiles rescanned.");
+                }}
+              >
+                Rescan profiles
+              </button>
+            </div>
+          </section>
+
+          <section className={styles.card}>
+            <h3>Purpose tags</h3>
+            <p className={styles.cardHint}>Add new tags from the Add account dialog. Tags in use cannot be removed.</p>
+            <ul className={styles.tagList}>
+              {s.tags.map((t) => (
+                <li key={t}>
+                  <button
+                    type="button"
+                    className={styles.presetChip}
+                    disabled={usedTags.has(t)}
+                    aria-label={usedTags.has(t) ? `${t}, in use` : `Remove tag ${t}`}
+                    onClick={() => setSettings({ tags: s.tags.filter((x) => x !== t) })}
+                  >
+                    {t}
+                    {!usedTags.has(t) && <CloseIcon size={14} className={styles.chipX} />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className={styles.column}>
+          <section className={styles.card}>
+            <h3>Notifications</h3>
+            <Toggle
+              label="Tell me when an account is ready"
+              hint="A desktop notification when a cooldown ends"
+              checked={s.notifyOnReady}
+              onChange={(v) => setSettings({ notifyOnReady: v })}
+            />
+            <Toggle label="Play a sound" checked={s.playSound} onChange={(v) => setSettings({ playSound: v })} />
+          </section>
+
+          <section className={styles.card}>
+            <h3>Shortcuts</h3>
+            <ShortcutField
+              label="Hop to next available"
+              value={s.shortcuts.hop}
+              onChange={(hop) => setSettings({ shortcuts: { ...s.shortcuts, hop } })}
+            />
+            <ShortcutField
+              label="Open the switcher"
+              value={s.shortcuts.switcher}
+              onChange={(switcher) => setSettings({ shortcuts: { ...s.shortcuts, switcher } })}
+            />
+            {shortcutErrors.length > 0 && (
+              <ul className={styles.errors} role="alert">
+                {shortcutErrors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+            <p className={styles.cardHint}>Shortcuts work everywhere while Hopper runs. Backspace clears one.</p>
+          </section>
+
+          <section className={styles.card}>
+            <h3>General</h3>
+            <Toggle
+              label={isWindows ? "Start with Windows" : "Start at login"}
+              checked={s.startWithOS}
+              onChange={(v) => setSettings({ startWithOS: v })}
+            />
+            <Toggle
+              label="Re-theme for each provider"
+              checked={s.rethemePerProvider}
+              onChange={(v) => setSettings({ rethemePerProvider: v })}
+            />
+            <Toggle
+              label="Show next reset in tray"
+              hint="In the tray icon's tooltip"
+              checked={s.showNextResetInTray}
+              onChange={(v) => setSettings({ showNextResetInTray: v })}
+            />
+          </section>
+
+          <section className={styles.card}>
+            <h3>Your data</h3>
+            <p className={styles.cardHint}>
+              Accounts are saved on this computer only. Exports contain labels and profile names, never logins.
+            </p>
+            <div className={styles.dataButtons}>
+              <button type="button" className={`btn ${styles.accentOutline}`} onClick={exportFile}>
+                Export accounts
+              </button>
+              <button type="button" className={`btn ${styles.accentOutline}`} onClick={() => fileRef.current?.click()}>
+                Import accounts
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void importFile(file);
+                }}
+              />
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

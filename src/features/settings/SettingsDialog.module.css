@@ -1,0 +1,236 @@
+.dialog {
+  width: min(1180px, calc(100vw - 48px));
+  background: #f4f2ef;
+  color: var(--text);
+  /* Settings use the neutral palette, not the provider's. */
+  --p-deep: var(--switch-accent);
+  --p-ink: var(--text);
+  --p-muted: var(--text-muted);
+  --p-soft: #ecebf7;
+  --p-track: var(--border);
+}
+
+.body {
+  padding: 32px 40px 40px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+  color: var(--text);
+}
+
+.header h2 {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-left: auto;
+  border: none;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--text);
+}
+
+.close:hover {
+  background: #ebe7f5;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 24px;
+}
+
+.card {
+  padding: 26px 30px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgb(26 20 36 / 0.05);
+}
+
+.card h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-brand);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cardHint {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.presetRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 74px;
+}
+
+.presetName {
+  width: 90px;
+  flex: none;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.presetChips,
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.presetChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--p-soft);
+  color: var(--p-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.presetRow .presetChip {
+  color: var(--p-ink);
+}
+
+.chipX {
+  width: 0;
+  opacity: 0;
+  transition:
+    width 150ms var(--ease),
+    opacity 150ms var(--ease);
+}
+
+.presetChip:hover:not(:disabled) .chipX,
+.presetChip:focus-visible .chipX {
+  width: 14px;
+  opacity: 1;
+}
+
+.presetChip:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.addWrap {
+  position: relative;
+}
+
+.addPreset {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 2px dashed var(--p-deep);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--p-deep);
+}
+
+.addPreset:hover {
+  background: var(--p-soft);
+}
+
+.presetMenu {
+  top: calc(100% + 6px);
+  left: 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.inlineField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.browserSelect {
+  width: 200px;
+}
+
+.found {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.accentOutline {
+  min-height: 52px;
+  border-color: var(--switch-accent);
+  background: #fff;
+  color: var(--switch-accent);
+}
+
+.accentOutline:hover {
+  background: #efedfe;
+}
+
+.dataButtons {
+  display: flex;
+  gap: 12px;
+}
+
+.errors {
+  margin: 8px 0;
+  padding: 12px 16px 12px 32px;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: #7a1610;
+  font-size: 14px;
+}
+
+.body :global(.shortcut-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+}
+
+.body :global(.shortcut-key) {
+  min-width: 150px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #f7f5f2;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.body :global(.shortcut-key[data-recording="true"]) {
+  border-color: var(--switch-accent);
+  background: #efedfe;
+  color: var(--switch-accent);
+}

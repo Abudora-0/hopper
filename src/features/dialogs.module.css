@@ -1,0 +1,90 @@
+/* Shared layout for the provider-colored dialogs (Limit hit, Add account). */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  color: var(--p-ink);
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 28px 26px 32px;
+  border-radius: 28px 28px 32px 32px;
+  background: var(--p-gradient);
+  color: var(--p-ink);
+}
+
+.headerIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--p-soft) 75%, #fff);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close {
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  padding: 24px 32px 4px;
+}
+
+.note {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 15px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 24px 32px 28px;
+}
+
+.footer :global(.btn-primary) {
+  min-height: 60px;
+  padding: 0 32px;
+  font-size: 19px;
+}
+
+.footerStart {
+  margin-right: auto;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--tap);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}

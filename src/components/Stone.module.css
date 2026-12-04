@@ -1,0 +1,78 @@
+.stone {
+  --size: 156px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  color: var(--p-ink);
+}
+
+.mini {
+  --size: 64px;
+}
+
+.ready {
+  gap: 2px;
+  background: var(--p-gradient);
+  box-shadow:
+    0 0 0 9px color-mix(in srgb, var(--p-b) 35%, rgb(255 255 255 / 0.6)),
+    0 14px 44px color-mix(in srgb, var(--p-a) 50%, transparent);
+}
+
+.mini.ready {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--p-b) 35%, rgb(255 255 255 / 0.6)),
+    0 6px 18px color-mix(in srgb, var(--p-a) 45%, transparent);
+}
+
+.readyText {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.resting {
+  --ring: 16px;
+  background: conic-gradient(var(--p-deep) var(--progress), var(--p-track) var(--progress));
+}
+
+.mini.resting {
+  --ring: 6px;
+}
+
+.inner {
+  position: absolute;
+  inset: var(--ring);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.countdown {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.mini .countdown {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.back {
+  color: var(--p-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}

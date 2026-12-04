@@ -1,0 +1,164 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 16px 16px 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand {
+  font-family: var(--font-brand);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.settings {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  border: none;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 2px 10px rgb(26 20 36 / 0.06);
+}
+
+.hop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 20px;
+  border: none;
+  border-radius: 30px;
+  background: var(--p-gradient);
+  color: var(--p-ink);
+  text-align: left;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--p-a) 45%, transparent);
+}
+
+.hopText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.hopText strong {
+  overflow: hidden;
+  font-size: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hopText span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.none {
+  margin: 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.lanes {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.lane {
+  padding: 12px 12px 14px;
+  border-radius: 24px;
+  background: var(--p-soft);
+  color: var(--p-ink);
+}
+
+.laneHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.laneHead h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.laneCount {
+  margin-left: auto;
+  color: var(--p-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stones {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  gap: 10px 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 0 2px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--p-ink);
+}
+
+.mini:hover {
+  background: rgb(255 255 255 / 0.45);
+}
+
+.miniLabel {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.footer :global(.btn) {
+  --p-ink: var(--text);
+  --p-soft: #ebe7f5;
+}
+
+.quit {
+  color: var(--text-muted) !important;
+  font-weight: 600;
+}

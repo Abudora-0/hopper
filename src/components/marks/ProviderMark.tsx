@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { ProviderId } from "../../theme/providers";
+import type { ProviderId } from "../../core/model";
 
 export interface MarkProps {
   size?: number;
