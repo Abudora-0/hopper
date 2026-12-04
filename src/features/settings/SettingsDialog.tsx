@@ -9,6 +9,7 @@ import { HopperLogo } from "../../components/marks/HopperLogo";
 import { ProviderTile } from "../../components/ProviderTile";
 import { useApp } from "../../state/store";
 import { providerVars } from "../../theme/providers";
+import { RoutesCard } from "./RoutesCard";
 import { ShortcutField } from "./ShortcutField";
 import styles from "./SettingsDialog.module.css";
 
@@ -181,6 +182,8 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
             </div>
           </section>
 
+          <RoutesCard data={data} />
+
           <section className={styles.card}>
             <h3>Purpose tags</h3>
             <p className={styles.cardHint}>Add new tags from the Add account dialog. Tags in use cannot be removed.</p>
@@ -226,6 +229,11 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
               label="Open the switcher"
               value={s.shortcuts.switcher}
               onChange={(switcher) => setSettings({ shortcuts: { ...s.shortcuts, switcher } })}
+            />
+            <ShortcutField
+              label="Wrap copied reply as context"
+              value={s.shortcuts.shuttle}
+              onChange={(shuttle) => setSettings({ shortcuts: { ...s.shortcuts, shuttle } })}
             />
             {shortcutErrors.length > 0 && (
               <ul className={styles.errors} role="alert">

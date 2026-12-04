@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defaultData } from "./defaults";
+import { DEFAULT_ROUTES, defaultData } from "./defaults";
 import { accountSchema, hopperDataSchema, PROVIDER_IDS, type Account, type HopperData } from "./model";
 
 /**
@@ -8,7 +8,9 @@ import { accountSchema, hopperDataSchema, PROVIDER_IDS, type Account, type Hoppe
  */
 export function parseData(raw: unknown): HopperData {
   if (raw === null || raw === undefined) return defaultData();
-  const parsed = hopperDataSchema.safeParse(raw);
+  // Files from before Handoff have no routes yet; an empty list is kept as is.
+  const input = typeof raw === "object" && !("routes" in raw) ? { ...raw, routes: DEFAULT_ROUTES } : raw;
+  const parsed = hopperDataSchema.safeParse(input);
   if (!parsed.success) {
     console.warn("Hopper data did not validate, starting from defaults", parsed.error);
     return defaultData();

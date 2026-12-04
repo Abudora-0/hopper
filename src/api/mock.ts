@@ -6,6 +6,7 @@ import type { BrowserInfo, HopperApi } from "./types";
 // previewed and checked without the desktop shell. Seeded like the designs.
 
 const KEY = "hopper-preview";
+const BRIEF_KEY = (id: string) => `hopper-preview-brief-${id}`;
 const MIN = 60_000;
 
 function seed(): HopperData {
@@ -136,6 +137,11 @@ export function createMockApi(): HopperApi {
     onOpenPanel: noop,
     getShortcutErrors: async () => [],
     onShortcutErrors: noop,
+    readBrief: async (id) => localStorage.getItem(BRIEF_KEY(id)) ?? "",
+    writeBrief: async (id, text) => localStorage.setItem(BRIEF_KEY(id), text),
+    deleteBrief: async (id) => localStorage.removeItem(BRIEF_KEY(id)),
+    onBriefChanged: noop,
+    showBriefsFolder: async () => {},
     browserViewStatus: async () => ({
       running: (read() as HopperData).settings.browserView,
       url: "http://127.0.0.1:47821",

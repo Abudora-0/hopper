@@ -70,8 +70,8 @@ pub fn detach(cmd: &mut Command) {
     }
 }
 
-/// Hands a link to the default browser, the same way Explorer would.
-pub fn open_url(url: &str) -> Result<(), String> {
+/// Hands a link or folder to its default handler, the same way Explorer would.
+pub fn open(url: &str) -> Result<(), String> {
     let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let (operation, file) = (wide("open"), wide(url));
     // SAFETY: both strings are NUL-terminated and outlive the call.
@@ -80,5 +80,5 @@ pub fn open_url(url: &str) -> Result<(), String> {
         ShellExecuteW(null_mut(), operation.as_ptr(), file.as_ptr(), null(), null(), SW_SHOWNORMAL)
     };
     // Values above 32 mean success.
-    if code > 32 { Ok(()) } else { Err(format!("Could not open the link (error {code}).")) }
+    if code > 32 { Ok(()) } else { Err(format!("Could not open {url} (error {code}).")) }
 }

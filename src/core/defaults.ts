@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, type HopperData, type Provider } from "./model";
+import { SCHEMA_VERSION, type HopperData, type Provider, type Route } from "./model";
 
 export const DEFAULT_PROVIDERS: Provider[] = [
   {
@@ -34,6 +34,27 @@ export const DEFAULT_PROVIDERS: Provider[] = [
   },
 ];
 
+export const DEFAULT_ROUTES: Route[] = [
+  {
+    id: "reasoning",
+    label: "Reasoning and theory",
+    provider: "claude",
+    focus: "Think it through carefully. Explain your reasoning and the trade-offs behind your answer.",
+  },
+  {
+    id: "long-material",
+    label: "Long material",
+    provider: "gemini",
+    focus: "Work through all of the material I share. Be thorough and point to the parts you rely on.",
+  },
+  {
+    id: "code",
+    label: "Writing code",
+    provider: "chatgpt",
+    focus: "Write complete, working code. Call out anything you had to assume.",
+  },
+];
+
 export function defaultData(): HopperData {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -41,7 +62,7 @@ export function defaultData(): HopperData {
     providers: structuredClone(DEFAULT_PROVIDERS),
     settings: {
       defaultBrowser: "brave",
-      shortcuts: { hop: "Ctrl+Alt+Space", switcher: "Ctrl+Shift+H" },
+      shortcuts: { hop: "Ctrl+Alt+Space", switcher: "Ctrl+Shift+H", shuttle: "Ctrl+Alt+Shift+C" },
       notifyOnReady: true,
       playSound: false,
       startWithOS: false,
@@ -50,6 +71,8 @@ export function defaultData(): HopperData {
       browserView: false,
       tags: ["Study", "Personal", "Work"],
     },
-    ui: { lastProvider: "claude", tagFilter: null },
+    routes: structuredClone(DEFAULT_ROUTES),
+    workspaces: [],
+    ui: { lastProvider: "claude", tagFilter: null, workspaceId: null, routeId: null, handoffSource: "claude" },
   };
 }

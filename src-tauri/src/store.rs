@@ -3,7 +3,7 @@
 //! shortcuts and notifications.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -70,15 +70,20 @@ impl Store {
     }
 
     fn write(&self, data: &Value) -> Result<(), String> {
-        if let Some(dir) = self.path.parent() {
-            fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        }
         let text = serde_json::to_string_pretty(data).map_err(|e| e.to_string())?;
-        // Write then rename so a crash never leaves a half-written file.
-        let tmp = self.path.with_extension("json.tmp");
-        fs::write(&tmp, text).map_err(|e| e.to_string())?;
-        fs::rename(&tmp, &self.path).map_err(|e| e.to_string())
+        write_atomic(&self.path, text.as_bytes())
     }
+}
+
+/// Write then rename, so a crash never leaves a half-written file.
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".tmp");
+    fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
+    fs::rename(&tmp, path).map_err(|e| e.to_string())
 }
 
 pub fn now_ms() -> i64 {
@@ -154,11 +159,12 @@ impl Default for SettingsView {
 pub struct Shortcuts {
     pub hop: String,
     pub switcher: String,
+    pub shuttle: String,
 }
 
 impl Default for Shortcuts {
     fn default() -> Self {
-        Shortcuts { hop: "Ctrl+Alt+Space".into(), switcher: "Ctrl+Shift+H".into() }
+        Shortcuts { hop: "Ctrl+Alt+Space".into(), switcher: "Ctrl+Shift+H".into(), shuttle: "Ctrl+Alt+Shift+C".into() }
     }
 }
 

@@ -234,3 +234,53 @@
   background: #efedfe;
   color: var(--switch-accent);
 }
+
+.routeList {
+  display: grid;
+  gap: 18px;
+  margin: 12px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.routeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.routeRow > :first-child {
+  margin-top: 4px;
+}
+
+.routeFields {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+.routeTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.routeTop :global(.input) {
+  flex: 1;
+  min-width: 0;
+}
+
+.routeProvider {
+  width: 150px;
+  flex: none;
+}
+
+.routeFocus {
+  min-height: 0;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  resize: vertical;
+}

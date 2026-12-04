@@ -1,0 +1,318 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 1120px;
+  max-width: calc(100vw - 32px);
+  color: var(--p-ink);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr);
+  gap: 32px;
+  padding: 28px 32px 8px;
+}
+
+@media (max-width: 1080px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Numbered steps joined by a dotted line, like stones on the hop path. */
+.steps {
+  display: grid;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding-left: 52px;
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  top: -4px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--p-gradient);
+  color: var(--p-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: -22px;
+  left: 16px;
+  border-left: 2px dotted var(--p-track);
+}
+
+.stepTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.optional {
+  color: var(--p-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips :global(.chip) {
+  background: var(--p-soft);
+}
+
+.chips :global(.chip:hover) {
+  background: color-mix(in srgb, var(--p-soft) 70%, var(--p-track));
+}
+
+.chips :global(.chip[aria-pressed="true"]) {
+  background: var(--p-ink);
+}
+
+.copyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.copyRow :global(.btn) {
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 15px;
+}
+
+.textarea {
+  min-height: 0;
+  padding: 12px 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.textarea::placeholder {
+  color: color-mix(in srgb, var(--p-muted) 75%, #fff);
+}
+
+.routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 12px;
+}
+
+.route {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 12px 34px 12px 12px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--p-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.route:hover {
+  border-color: var(--p-track);
+}
+
+.route[aria-checked="true"] {
+  border-color: var(--p-deep);
+  background: color-mix(in srgb, var(--p-soft) 45%, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-deep) 18%, transparent);
+}
+
+.routeText {
+  display: grid;
+  gap: 2px;
+}
+
+.routeLabel {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.routeProvider {
+  color: var(--p-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.routeCheck {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--p-deep);
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.brief {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--p-soft);
+}
+
+.briefHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.briefHead h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.saveState {
+  color: var(--p-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.saveState[data-state="error"] {
+  color: #b42318;
+}
+
+.projectRow {
+  display: flex;
+  gap: 10px;
+}
+
+.projectRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.projectRow :global(.btn) {
+  flex: none;
+  gap: 6px;
+}
+
+.briefText {
+  min-height: 260px;
+  border-color: transparent;
+  font-size: 15px;
+}
+
+.briefFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.briefFoot :global(.btn) {
+  min-height: var(--tap);
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.briefFoot :global(.btn-danger) {
+  margin-left: auto;
+}
+
+.briefEmpty {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.preview {
+  border: 2px solid var(--border);
+  border-radius: 20px;
+}
+
+.preview summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 18px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preview pre {
+  max-height: 280px;
+  margin: 0;
+  padding: 0 18px 18px;
+  overflow: auto;
+  color: var(--p-ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+
+.status {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.status[data-ready="true"] {
+  color: var(--p-ink);
+}
+
+.status svg {
+  flex: none;
+  color: var(--p-deep);
+}

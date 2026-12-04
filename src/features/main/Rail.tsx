@@ -2,7 +2,7 @@ import { readyCount } from "../../core/hop";
 import { PROVIDER_IDS, type Account, type Provider, type ProviderId } from "../../core/model";
 import { HopperLogo } from "../../components/marks/HopperLogo";
 import { ProviderMark } from "../../components/marks/ProviderMark";
-import { SlidersIcon } from "../../components/icons";
+import { HandoffIcon, SlidersIcon } from "../../components/icons";
 import { providerVars } from "../../theme/providers";
 import styles from "./Rail.module.css";
 
@@ -13,9 +13,10 @@ interface Props {
   now: number;
   onSelect(id: ProviderId): void;
   onSettings(): void;
+  onHandoff(): void;
 }
 
-export function Rail({ providers, accounts, selected, now, onSelect, onSettings }: Props) {
+export function Rail({ providers, accounts, selected, now, onSelect, onSettings, onHandoff }: Props) {
   return (
     <nav className={styles.rail} aria-label="Providers">
       <span className={styles.logo}>
@@ -51,9 +52,16 @@ export function Rail({ providers, accounts, selected, now, onSelect, onSettings 
           );
         })}
       </ul>
-      <button type="button" className={styles.settings} onClick={onSettings} aria-label="Settings">
-        <SlidersIcon size={26} />
-      </button>
+      <div className={styles.actions}>
+        <button type="button" className={styles.action} onClick={onHandoff}>
+          <HandoffIcon size={26} />
+          <span>Handoff</span>
+        </button>
+        <button type="button" className={styles.action} onClick={onSettings}>
+          <SlidersIcon size={26} />
+          <span>Settings</span>
+        </button>
+      </div>
     </nav>
   );
 }

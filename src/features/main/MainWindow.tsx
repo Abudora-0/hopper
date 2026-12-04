@@ -9,6 +9,7 @@ import { useApp } from "../../state/store";
 import { NEUTRAL_THEME, providerVars, themeVars } from "../../theme/providers";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { AccountDialog } from "../accounts/AccountDialog";
+import { HandoffDialog } from "../handoff/HandoffDialog";
 import { LimitHitDialog } from "../limit/LimitHitDialog";
 import { SettingsDialog } from "../settings/SettingsDialog";
 import { Dock } from "./Dock";
@@ -18,6 +19,7 @@ import { Rail } from "./Rail";
 
 type Panel =
   | { kind: "settings" }
+  | { kind: "handoff" }
   | { kind: "add" }
   | { kind: "edit"; id: string }
   | { kind: "limit"; id: string }
@@ -28,10 +30,13 @@ export function MainWindow({ data }: { data: HopperData }) {
   const now = useNow(10_000, data);
   const update = useApp((s) => s.update);
   const open = useApp((s) => s.open);
-  const [panel, setPanel] = useState<Panel>(() => (api.initialPanel() === "settings" ? { kind: "settings" } : null));
+  const [panel, setPanel] = useState<Panel>(() => namedPanel(api.initialPanel()));
 
   useEffect(() => {
-    const off = api.onOpenPanel((p) => p === "settings" && setPanel({ kind: "settings" }));
+    const off = api.onOpenPanel((p) => {
+      const next = namedPanel(p);
+      if (next) setPanel(next);
+    });
     return () => void off.then((fn) => fn());
   }, []);
 
@@ -87,6 +92,7 @@ export function MainWindow({ data }: { data: HopperData }) {
         now={now}
         onSelect={selectProvider}
         onSettings={() => setPanel({ kind: "settings" })}
+        onHandoff={() => setPanel({ kind: "handoff" })}
       />
       <main className={styles.stage}>
         <header className={styles.header}>
@@ -152,6 +158,7 @@ export function MainWindow({ data }: { data: HopperData }) {
       </main>
 
       <SettingsDialog open={panel?.kind === "settings"} data={data} onClose={() => setPanel(null)} />
+      <HandoffDialog open={panel?.kind === "handoff"} data={data} onClose={() => setPanel(null)} />
       <AccountDialog
         open={panel?.kind === "add" || (panel?.kind === "edit" && !!panelAccount)}
         account={panel?.kind === "edit" ? panelAccount : undefined}
@@ -176,4 +183,9 @@ export function MainWindow({ data }: { data: HopperData }) {
       />
     </div>
   );
+}
+
+/** Panels other windows can ask for, e.g. from the tray switcher. */
+function namedPanel(name: string | null): Panel {
+  return name === "settings" || name === "handoff" ? { kind: name } : null;
 }

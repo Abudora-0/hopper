@@ -2,7 +2,7 @@ import { useEffect, type CSSProperties } from "react";
 import { api } from "../../api";
 import { accountsFor, pickNext, readyCount } from "../../core/hop";
 import type { Account, HopperData } from "../../core/model";
-import { ArrowRightIcon, SlidersIcon } from "../../components/icons";
+import { ArrowRightIcon, HandoffIcon, SlidersIcon } from "../../components/icons";
 import { HopperLogo } from "../../components/marks/HopperLogo";
 import { ProviderTile } from "../../components/ProviderTile";
 import { StoneFace, stoneStatusText } from "../../components/Stone";
@@ -47,7 +47,20 @@ export function TraySwitcher({ data }: { data: HopperData }) {
         <button
           type="button"
           className={styles.settings}
+          aria-label="Open handoff"
+          title="Handoff"
+          onClick={async () => {
+            await api.showMain("handoff");
+            void api.closeWindow();
+          }}
+        >
+          <HandoffIcon size={22} />
+        </button>
+        <button
+          type="button"
+          className={styles.settings}
           aria-label="Open settings"
+          title="Settings"
           onClick={async () => {
             await api.showMain("settings");
             void api.closeWindow();

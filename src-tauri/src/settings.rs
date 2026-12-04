@@ -13,9 +13,16 @@ use crate::{actions, platform, server, tray};
 #[derive(Default)]
 pub struct Applied {
     settings: Mutex<Option<SettingsView>>,
-    shortcuts: Mutex<Option<(Option<Shortcut>, Option<Shortcut>)>>,
+    shortcuts: Mutex<Option<Registered>>,
     /// Kept so windows opened later can still show why a shortcut failed.
     errors: Mutex<Vec<String>>,
+}
+
+#[derive(Clone, Copy)]
+struct Registered {
+    hop: Option<Shortcut>,
+    switcher: Option<Shortcut>,
+    shuttle: Option<Shortcut>,
 }
 
 pub fn shortcut_errors(app: &AppHandle) -> Vec<String> {
@@ -68,10 +75,13 @@ fn register_shortcuts(app: &AppHandle, shortcuts: &Shortcuts) {
             }
         }
     };
-    let hop = register("Hop to next", &shortcuts.hop);
-    let switcher = register("Open the switcher", &shortcuts.switcher);
+    let registered = Registered {
+        hop: register("Hop to next", &shortcuts.hop),
+        switcher: register("Open the switcher", &shortcuts.switcher),
+        shuttle: register("Wrap copied reply", &shortcuts.shuttle),
+    };
     let applied = app.state::<Applied>();
-    *applied.shortcuts.lock().unwrap() = Some((hop, switcher));
+    *applied.shortcuts.lock().unwrap() = Some(registered);
     *applied.errors.lock().unwrap() = errors.clone();
     let _ = app.emit("shortcut-errors", errors);
 }
@@ -81,10 +91,12 @@ pub fn on_shortcut(app: &AppHandle, shortcut: &Shortcut, state: ShortcutState) {
         return;
     }
     let current = *app.state::<Applied>().shortcuts.lock().unwrap();
-    let Some((hop, switcher)) = current else { return };
-    if hop.as_ref() == Some(shortcut) {
+    let Some(registered) = current else { return };
+    if registered.hop.as_ref() == Some(shortcut) {
         actions::hop_next(app);
-    } else if switcher.as_ref() == Some(shortcut) {
+    } else if registered.switcher.as_ref() == Some(shortcut) {
         tray::toggle_switcher(app);
+    } else if registered.shuttle.as_ref() == Some(shortcut) {
+        actions::shuttle(app);
     }
 }

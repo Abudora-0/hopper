@@ -47,6 +47,13 @@ export interface HopperApi {
   onOpenPanel(cb: (panel: string) => void): Promise<Unlisten>;
   getShortcutErrors(): Promise<string[]>;
   onShortcutErrors(cb: (errors: string[]) => void): Promise<Unlisten>;
+  /** Project brief markdown; empty when none was written yet. */
+  readBrief(id: string): Promise<string>;
+  writeBrief(id: string, text: string): Promise<void>;
+  deleteBrief(id: string): Promise<void>;
+  onBriefChanged(cb: (id: string) => void): Promise<Unlisten>;
+  /** Desktop only: shows the folder holding the brief files. */
+  showBriefsFolder(): Promise<void>;
   // Browser view controls, only offered in the desktop app.
   browserViewStatus(): Promise<BrowserViewStatus>;
   openBrowserView(): Promise<void>;

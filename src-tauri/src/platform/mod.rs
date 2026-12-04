@@ -117,14 +117,14 @@ pub fn launch(kind: &str, profile_dir: &str, url: &str) -> Result<(), String> {
     spawn(Command::new(&install.exe).args(args)).map_err(|e| format!("Could not start {name}: {e}"))
 }
 
-/// Opens a link in the default browser.
-pub fn open_url(url: &str) -> Result<(), String> {
+/// Opens a link in the default browser, or a folder in the file manager.
+pub fn open(target: &str) -> Result<(), String> {
     #[cfg(windows)]
-    return windows::open_url(url);
+    return windows::open(target);
     #[cfg(target_os = "linux")]
-    return spawn(Command::new("xdg-open").arg(url)).map_err(|e| format!("Could not open the link: {e}"));
+    return spawn(Command::new("xdg-open").arg(target)).map_err(|e| format!("Could not open {target}: {e}"));
     #[allow(unreachable_code)]
-    Err(format!("Open {url} in your browser."))
+    Err(format!("Open {target} yourself."))
 }
 
 /// Why global shortcuts cannot work in this desktop session, if they cannot.

@@ -1,4 +1,5 @@
 mod actions;
+mod briefs;
 mod commands;
 mod hop;
 mod platform;
@@ -33,6 +34,7 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             let handle = app.handle();
             app.manage(server::BrowserView::new(handle, dir.clone()));
+            app.manage(briefs::Briefs::new(&dir));
             app.manage(store::Store::open(dir));
             tray::create(handle)?;
             settings::apply(handle);
@@ -54,6 +56,10 @@ pub fn run() {
             commands::browser_view_status,
             commands::open_browser_view,
             commands::reset_browser_view_link,
+            commands::read_brief,
+            commands::write_brief,
+            commands::delete_brief,
+            commands::show_briefs_folder,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Hopper")

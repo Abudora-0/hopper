@@ -1,5 +1,8 @@
 //! Things Hopper does on its own, without a window: launching accounts,
-//! hopping from the shortcut, notifications, and reacting to data changes.
+//! hopping and the clipboard shuttle from shortcuts, notifications, and
+//! reacting to data changes.
+
+use std::sync::Mutex;
 
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
@@ -56,6 +59,37 @@ pub fn hop_next(app: &AppHandle) {
             };
             notify(app, &format!("No {name} account is ready"), &body);
         }
+    }
+}
+
+const SHUTTLE_HEADER: &str = "Context from another AI assistant. Use it as background for what I ask next:";
+
+/// Clipboard shuttle: wraps the copied reply so the next assistant knows where
+/// it came from. Runs only when the user presses its shortcut.
+pub fn shuttle(app: &AppHandle) {
+    // Kept alive: on X11 the copied text disappears when its owner is dropped.
+    static CLIPBOARD: Mutex<Option<arboard::Clipboard>> = Mutex::new(None);
+    let mut slot = CLIPBOARD.lock().unwrap();
+    if slot.is_none() {
+        *slot = arboard::Clipboard::new().ok();
+    }
+    let Some(clipboard) = slot.as_mut() else {
+        notify(app, "Could not reach the clipboard", "Try again in a moment.");
+        return;
+    };
+    let text = clipboard.get_text().unwrap_or_default();
+    let text = text.trim();
+    if text.is_empty() {
+        notify(app, "Nothing to wrap", "Copy an assistant's reply first, then press the shortcut again.");
+        return;
+    }
+    if text.starts_with(SHUTTLE_HEADER) {
+        notify(app, "Already wrapped", "The copied text is ready to paste.");
+        return;
+    }
+    match clipboard.set_text(format!("{SHUTTLE_HEADER}\n\n<context>\n{text}\n</context>\n")) {
+        Ok(()) => notify(app, "Ready to paste", "The copied reply is wrapped as context from another assistant."),
+        Err(e) => notify(app, "Could not wrap the reply", &e.to_string()),
     }
 }
 

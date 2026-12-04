@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const PROVIDER_IDS = ["claude", "chatgpt", "gemini"] as const;
 export const BROWSER_KINDS = ["brave", "edge", "chrome", "firefox"] as const;
+/** Where a handoff comes from: a provider, or any other assistant. */
+export const HANDOFF_SOURCES = [...PROVIDER_IDS, "other"] as const;
 
 export const providerIdSchema = z.enum(PROVIDER_IDS);
 export const browserKindSchema = z.enum(BROWSER_KINDS);
@@ -41,7 +43,12 @@ export const providerSchema = z.object({
 
 export const settingsSchema = z.object({
   defaultBrowser: browserKindSchema,
-  shortcuts: z.object({ hop: z.string(), switcher: z.string() }),
+  shortcuts: z.object({
+    hop: z.string(),
+    switcher: z.string(),
+    /** Wraps the copied text as context from another assistant. */
+    shuttle: z.string().default("Ctrl+Alt+Shift+C"),
+  }),
   notifyOnReady: z.boolean(),
   playSound: z.boolean(),
   startWithOS: z.boolean(),
@@ -52,9 +59,28 @@ export const settingsSchema = z.object({
   tags: z.array(z.string()),
 });
 
+/** A handoff target: which provider suits a kind of work, and how to brief it. */
+export const routeSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1).max(40),
+  provider: providerIdSchema,
+  /** Closing guidance for the receiving assistant. */
+  focus: z.string().max(400).default(""),
+});
+
+/** A project whose brief lives in its own markdown file, named after the id. */
+export const workspaceSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  name: z.string().min(1).max(60),
+  createdAt: z.number(),
+});
+
 export const uiStateSchema = z.object({
   lastProvider: providerIdSchema,
   tagFilter: z.string().nullable(),
+  workspaceId: z.string().nullable().default(null),
+  routeId: z.string().nullable().default(null),
+  handoffSource: z.enum(HANDOFF_SOURCES).default("claude"),
 });
 
 export const SCHEMA_VERSION = 1;
@@ -64,6 +90,8 @@ export const hopperDataSchema = z.object({
   accounts: z.array(accountSchema),
   providers: z.array(providerSchema),
   settings: settingsSchema,
+  routes: z.array(routeSchema),
+  workspaces: z.array(workspaceSchema).default([]),
   ui: uiStateSchema,
 });
 
@@ -74,6 +102,9 @@ export type Account = z.infer<typeof accountSchema>;
 export type Provider = z.infer<typeof providerSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type UiState = z.infer<typeof uiStateSchema>;
+export type Route = z.infer<typeof routeSchema>;
+export type Workspace = z.infer<typeof workspaceSchema>;
+export type HandoffSource = (typeof HANDOFF_SOURCES)[number];
 export type HopperData = z.infer<typeof hopperDataSchema>;
 
 export const BROWSER_NAMES: Record<BrowserKind, string> = {

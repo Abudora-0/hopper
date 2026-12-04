@@ -28,12 +28,13 @@ use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{broadcast, oneshot, watch};
 
 use crate::store::{Snapshot, Store};
+use crate::briefs::Briefs;
 use crate::{actions, platform, settings};
 
 pub const PORT: u16 = 47821;
 
 /// Events forwarded to browser tabs, mirroring what the windows listen to.
-const EVENTS: [&str; 3] = ["data-changed", "accounts-ready", "shortcut-errors"];
+const EVENTS: [&str; 4] = ["data-changed", "accounts-ready", "shortcut-errors", "brief-changed"];
 
 const CSP: &str = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; \
     font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; \
@@ -165,6 +166,7 @@ async fn serve(app: AppHandle, listener: StdListener, mut stopped: watch::Receiv
         .route("/api/browsers", get(browsers))
         .route("/api/shortcut-errors", get(shortcut_errors))
         .route("/api/accounts/{id}/open", post(open_account))
+        .route("/api/briefs/{id}", get(read_brief).put(write_brief).delete(delete_brief))
         .route("/api/events", get(events))
         .route_layer(middleware::from_fn_with_state(app.clone(), require_token));
     let router = api
@@ -276,6 +278,33 @@ async fn shortcut_errors(State(app): State<AppHandle>) -> Json<Vec<String>> {
 
 async fn open_account(State(app): State<AppHandle>, Path(id): Path<String>) -> Result<StatusCode, ApiError> {
     on_main(&app, move |app| actions::open_account(app, &id))
+        .await?
+        .map(|()| StatusCode::NO_CONTENT)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e))
+}
+
+async fn read_brief(State(app): State<AppHandle>, Path(id): Path<String>) -> Result<Json<String>, ApiError> {
+    app.state::<Briefs>().read(&id).map(Json).map_err(|e| (StatusCode::BAD_REQUEST, e))
+}
+
+#[derive(Deserialize)]
+struct BriefBody {
+    text: String,
+}
+
+async fn write_brief(
+    State(app): State<AppHandle>,
+    Path(id): Path<String>,
+    Json(body): Json<BriefBody>,
+) -> Result<StatusCode, ApiError> {
+    on_main(&app, move |app| app.state::<Briefs>().write(app, &id, &body.text))
+        .await?
+        .map(|()| StatusCode::NO_CONTENT)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e))
+}
+
+async fn delete_brief(State(app): State<AppHandle>, Path(id): Path<String>) -> Result<StatusCode, ApiError> {
+    on_main(&app, move |app| app.state::<Briefs>().delete(app, &id))
         .await?
         .map(|()| StatusCode::NO_CONTENT)
         .map_err(|e| (StatusCode::BAD_REQUEST, e))

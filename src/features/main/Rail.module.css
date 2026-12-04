@@ -106,18 +106,27 @@
   font-weight: 600;
 }
 
-.settings {
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.action {
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
-  margin-top: auto;
+  align-content: center;
+  gap: 4px;
+  width: 76px;
+  height: 68px;
   border: none;
   border-radius: 18px;
   background: rgb(255 255 255 / 0.12);
   color: #fff;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.settings:hover {
+.action:hover {
   background: rgb(255 255 255 / 0.2);
 }
