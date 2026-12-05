@@ -1,27 +1,63 @@
+<div align="center">
+
+<img src="public/hopper.svg" alt="Hopper logo" width="112" height="112">
+
 # Hopper
 
-Hopper keeps track of your Claude, ChatGPT and Gemini accounts. When one hits its usage limit, you mark it as resting and Hopper opens the next ready account in its own browser profile. It tells you when a resting account is ready again.
+When one AI account hits its limit, hop to the next one.
 
-It also helps you carry work from one assistant to another with handoff packs, project briefs and a clipboard shortcut.
+[![Website](https://img.shields.io/badge/website-hopperr.vercel.app-16111F?style=for-the-badge)](https://hopperr.vercel.app)
+[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.1.0_x64-setup.exe)
+
+[![Release](https://img.shields.io/badge/release-v0.1.0-2EE59D)](https://github.com/Abudora-0/hopper/releases)
+![Platform](https://img.shields.io/badge/platform-Windows_10_%7C_11-6EA8FF)
+![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-stable-B7410E?logo=rust&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+
+[Website](https://hopperr.vercel.app) | [Releases](https://github.com/Abudora-0/hopper/releases) | [Build from source](#building-from-source)
+
+<img src="site/img/app-claude.webp" alt="Hopper's main window showing four Claude accounts, two ready and two counting down" width="860">
+
+</div>
+
+## What it does
+
+Hopper is for the moment a chat stops with "you've reached your limit" while another of your accounts sits unused in a different browser profile. It keeps a list of your Claude, ChatGPT and Gemini accounts. When one runs out, you mark it as resting, and Hopper opens the next ready account in its own profile. A desktop notification tells you when the resting one is back.
+
+It can also help you move a piece of work from one assistant to another, using handoff packs, project briefs and a clipboard shortcut.
+
+## Features
+
+- A countdown on every resting account, saved as a clock time so it survives restarts
+- A tray switcher and three global shortcuts you can change
+- Brave, Edge, Chrome and Firefox profiles are detected, and Hopper can make a new empty one
+- Tags such as Study, Work and Personal, with filtering
+- Your own providers, for any assistant that has a web address
+- Handoff packs with routes, so long material can go to one assistant and code to another
+- A markdown brief per project that goes at the top of every pack
+- An optional browser view on `127.0.0.1` that installs as a PWA
+- Export and import of your account list
 
 ## Privacy
 
-- Hopper never reads, stores or automates passwords, cookies or tokens.
-- You sign in once inside each browser profile, and your logins stay there.
-- Nothing leaves your computer. Your data is one JSON file plus a folder of markdown briefs.
+Hopper never reads, stores or automates passwords, cookies or tokens. You sign in once inside each browser profile, and the login stays there. Your data is one JSON file plus a folder of markdown briefs on your own computer.
 
 ## Install
 
-On Windows, run `Hopper_<version>_x64-setup.exe`. It installs for your user only, so it doesn't need admin rights.
+Download the setup from [hopperr.vercel.app](https://hopperr.vercel.app) or from [Releases](https://github.com/Abudora-0/hopper/releases) and run it. It installs for your user only, so it doesn't ask for admin rights.
 
-Hopper runs in the tray. Close the window and it keeps running; quit it from the tray menu.
+The installer isn't code signed yet. If Windows SmartScreen stops it, choose **More info** and then **Run anyway**.
+
+Hopper runs in the tray. Closing the window leaves it running, and you quit it from the tray menu.
 
 ## Using it
 
-1. **Add an account:** pick the provider and the browser, then a browser profile. Every account needs its own profile, because a profile holds one login per site. Pick a profile you're already signed in to, or choose **New profile for this account**: Hopper makes an empty profile and opens the provider in it, and you sign in there once with that account's email. Brave, Edge, Chrome and Firefox profiles are detected automatically.
-2. **Open an account:** click its stone to open the provider's site in that profile.
-3. **Mark a limit:** when a provider says you've hit your limit, press **Limit hit** and choose when the account resets. It shows as resting with a countdown.
-4. **Hop:** press **Hop** or the global shortcut to open the next ready account.
+1. Add an account. Pick the provider and the browser, then a browser profile. Every account needs its own, because a profile holds one login per site. Use a profile you're already signed in to, or choose **New profile for this account** and sign in once in the empty profile Hopper opens.
+2. Click an account's stone to open the provider in that profile.
+3. When the provider says you've hit your limit, press **Limit hit** and choose when it resets.
+4. Press **Hop**, or the global shortcut, to open the next ready account.
 
 ### Handoff
 
@@ -29,11 +65,11 @@ Open **Handoff** from the left bar or the tray switcher.
 
 1. Copy the summary request into the chat you're leaving.
 2. Paste its reply back into Hopper.
-3. Pick a route, for example long material goes to Gemini.
-4. Optionally, say what the next assistant should do.
+3. Pick a route.
+4. Say what the next assistant should do, if you want to.
 5. Press **Hand off**.
 
-Hopper copies the finished prompt and opens the right account. Each project's brief (goals, decisions, open questions) goes at the top of every pack.
+Hopper copies the finished prompt and opens the right account. If you picked a project, its brief (goals, decisions and open questions) goes at the top.
 
 ### Global shortcuts
 
@@ -43,7 +79,7 @@ Hopper copies the finished prompt and opens the right account. Each project's br
 | Open the switcher | Ctrl + Shift + H |
 | Wrap copied reply as context | Ctrl + Alt + Shift + C |
 
-To change a shortcut, go to Settings. If another app already uses one, Settings marks it and asks you to pick a different one. On Linux, global shortcuts don't work in Wayland sessions; use the tray menu instead.
+You can change them in Settings. If another app already owns one, Settings marks it and asks for a different one. On Linux, global shortcuts don't work in Wayland sessions, so use the tray menu there.
 
 ### Browser view
 
@@ -51,24 +87,20 @@ Turn on **Settings > Browser view** to use Hopper in a browser tab or install it
 
 ## Where your data lives
 
-| | Path |
+| System | Path |
 | --- | --- |
 | Windows | `%APPDATA%\app.hopper.desktop` |
 | Linux | `~/.local/share/app.hopper.desktop` |
 
-`hopper.json` holds accounts and settings, and `briefs/` holds one markdown file per project. To move your account list between computers, use **Export accounts** and **Import accounts** in Settings.
+`hopper.json` holds accounts and settings, and `briefs/` has one markdown file per project. To move your account list to another computer, use **Export accounts** and **Import accounts** in Settings.
 
-## Not planned
+## Why accounts don't open inside Hopper
 
-**Opening accounts inside Hopper** (embedded webviews) was looked at and dropped:
-
-- Google blocks sign-in inside embedded app browsers, so Gemini and "Continue with Google" logins would fail.
-- Logins would live in Hopper's data folder instead of your own browser profiles.
-- Each open account would add about 160 MB of memory.
+Embedded webviews were looked at and dropped. Google blocks sign-in inside embedded app browsers, which would break Gemini and "Continue with Google". Logins would also move into Hopper's data folder, and each open account would add about 160 MB of memory.
 
 ## Building from source
 
-You need Node.js with pnpm, Rust (stable), and the [Tauri v2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
+You need Node.js with pnpm, stable Rust, and the [Tauri v2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ```sh
 pnpm install
@@ -76,10 +108,17 @@ pnpm tauri dev      # run with hot reload
 pnpm test           # front-end tests
 pnpm release        # builds the installer into releases/ and deletes the release build output
 pnpm clean          # deletes all Rust build output
+pnpm site:deploy    # copies the installer into site/ and deploys the landing page to Vercel
 ```
 
-Rust build output grows quickly, so run `pnpm clean` when you're not actively working on Hopper.
+Rust build output grows quickly, so run `pnpm clean` when you're done for a while.
 
-`pnpm dev` alone runs the UI in a browser with sample data, without the desktop backend.
+`pnpm dev` on its own runs the UI in a browser with sample data and no desktop backend.
 
-Windows builds an NSIS installer. Linux builds `.deb`, `.rpm` and AppImage packages.
+Windows builds an NSIS installer. Linux builds `.deb`, `.rpm` and AppImage packages, though there are no published Linux downloads yet.
+
+The landing page is plain HTML, CSS and JavaScript in `site/`.
+
+## Disclaimer
+
+Hopper is an independent project. It isn't affiliated with Anthropic, OpenAI or Google.
