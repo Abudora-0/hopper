@@ -6,7 +6,8 @@ import { accountsFor, nextReset, pickNext } from "../../core/hop";
 import { BROWSER_NAMES, OTHER_SOURCE, type HopperData, type UiState } from "../../core/model";
 import { providerById } from "../../core/providers";
 import { Dialog } from "../../components/controls";
-import { CheckIcon, CloseIcon, CopyIcon, HandoffIcon } from "../../components/icons";
+import { CheckIcon, CloseIcon, CopyIcon } from "../../components/icons";
+import { HopperLogo } from "../../components/marks/HopperLogo";
 import { ProviderTile } from "../../components/ProviderTile";
 import { useNow } from "../../hooks/useNow";
 import { useApp } from "../../state/store";
@@ -97,7 +98,7 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
     <div className={styles.shell}>
       <header className={d.header}>
         <span className={d.headerIcon} aria-hidden="true">
-          <HandoffIcon size={38} />
+          <HopperLogo size={50} title="" />
         </span>
         <div>
           <h2 id={titleId} className={d.title}>

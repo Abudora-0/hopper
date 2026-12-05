@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { api } from "../../api";
 import { newId, replaceAccount } from "../../core/data";
 import { BROWSER_KINDS, type Account, type BrowserKind, type HopperData, type ProviderId } from "../../core/model";
 import { providerById } from "../../core/providers";
@@ -31,6 +32,7 @@ export function AccountDialog(props: Props) {
 
 function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props & { titleId: string }) {
   const update = useApp((s) => s.update);
+  const openAccount = useApp((s) => s.open);
   const browsers = useApp((s) => s.browsers);
   const scanBrowsers = useApp((s) => s.scanBrowsers);
   const browserLabelId = useId();
@@ -38,6 +40,11 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
 
   const [provider, setProvider] = useState<ProviderId>(account?.provider ?? defaultProvider);
   const [label, setLabel] = useState(account?.label ?? "");
+  const [email, setEmail] = useState(account?.email ?? "");
+  // A new, empty browser profile made on save, so this account signs in on its own.
+  const [fresh, setFresh] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [browser, setBrowser] = useState<BrowserKind>(account?.browser ?? data.settings.defaultBrowser);
   const [tag, setTag] = useState(account?.tag ?? data.settings.tags[0] ?? "");
   const [profileDir, setProfileDir] = useState(account?.profileDir ?? "");
@@ -56,15 +63,25 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
       ? [...profiles, { dir: account.profileDir, name: account.profileName || "Not found in last scan" }]
       : profiles;
 
-  useEffect(() => {
-    if (!profileList.some((p) => p.dir === profileDir)) setProfileDir(profileList[0]?.dir ?? "");
-  }, [browser, profileList.length]);
+  // Another account of this provider already signed in to that profile.
+  const usedBy = (dir: string) =>
+    data.accounts.find((a) => a.id !== account?.id && a.provider === provider && a.browser === browser && a.profileDir === dir);
 
-  const duplicate = data.accounts.find(
-    (a) => a.id !== account?.id && a.provider === provider && a.browser === browser && a.profileDir === profileDir,
-  );
+  useEffect(() => {
+    if (editing) {
+      if (!profileList.some((p) => p.dir === profileDir)) setProfileDir(profileList[0]?.dir ?? "");
+      return;
+    }
+    // New accounts start on a profile no other account of this provider uses,
+    // or on a fresh one when every profile is taken.
+    const free = profileList.find((p) => !usedBy(p.dir));
+    setProfileDir(free?.dir ?? "");
+    setFresh(!free);
+  }, [browser, provider, profileList.length]);
+
+  const duplicate = fresh ? undefined : usedBy(profileDir);
   const providerName = data.providers.find((p) => p.id === provider)?.name ?? provider;
-  const canSave = label.trim().length > 0 && profileDir !== "" && info?.supported !== false;
+  const canSave = label.trim().length > 0 && (fresh || profileDir !== "") && info?.supported !== false && !saving;
 
   const commitNewTag = () => {
     const t = newTag?.trim();
@@ -74,13 +91,26 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
   };
 
   const save = async () => {
-    const profileName = profileList.find((p) => p.dir === profileDir)?.name ?? "";
-    const fields = { provider, label: label.trim(), browser, tag, profileDir, profileName };
+    setSaving(true);
+    setError(null);
+    let dir = profileDir;
+    let profileName = profileList.find((p) => p.dir === profileDir)?.name ?? "";
+    if (fresh) {
+      try {
+        ({ dir, name: profileName } = await api.newProfile(browser));
+      } catch (e) {
+        setError(String(e));
+        setSaving(false);
+        return;
+      }
+    }
+    const id = account?.id ?? newId();
+    const fields = { provider, label: label.trim(), email: email.trim(), browser, tag, profileDir: dir, profileName };
     await update((data) => {
       const withTags = { ...data, settings: { ...data.settings, tags } };
       if (account) return replaceAccount(withTags, { ...account, ...fields });
       const created: Account = {
-        id: newId(),
+        id,
         ...fields,
         notes: "",
         resetAt: null,
@@ -92,6 +122,8 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
       return { ...withTags, accounts: [...withTags.accounts, created], ui: { ...withTags.ui, lastProvider: provider } };
     });
     onClose();
+    // Opens the sign-in page in the empty profile, ready for this account's login.
+    if (fresh) await openAccount(id);
   };
 
   return (
@@ -108,7 +140,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
           <h2 id={titleId} className={d.title}>
             {editing ? "Edit account" : "Add account"}
           </h2>
-          <p className={d.subtitle}>Pick a provider, then the browser profile it lives in</p>
+          <p className={d.subtitle}>Each account lives in its own browser profile</p>
         </div>
         <button type="button" className={`icon-btn ${d.close}`} onClick={onClose} aria-label="Close">
           <CloseIcon size={26} />
@@ -162,6 +194,20 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
             />
           </div>
         </div>
+
+        <label>
+          <span className="field-label">Email (optional)</span>
+          <input
+            className="input"
+            inputMode="email"
+            autoComplete="off"
+            spellCheck={false}
+            value={email}
+            maxLength={120}
+            placeholder="The login for this account, e.g. study@gmail.com"
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
 
         <fieldset className={styles.fieldset}>
           <legend className="field-label">Purpose tag</legend>
@@ -221,35 +267,65 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
           </legend>
           {info?.supported === false ? (
             <p className={styles.empty}>{info.name} support arrives in the next update. Pick a Chromium browser for now.</p>
-          ) : profileList.length === 0 ? (
-            <p className={styles.empty}>
-              No {info?.name ?? "browser"} profiles found. Open {info?.name ?? "the browser"} once, then press Rescan.
-            </p>
           ) : (
             <div className={styles.profiles} role="radiogroup" aria-label="Browser profile">
-              {profileList.map((p) => (
-                <label key={p.dir} className={styles.profile} data-checked={profileDir === p.dir}>
-                  <input
-                    type="radio"
-                    name="profile"
-                    value={p.dir}
-                    checked={profileDir === p.dir}
-                    onChange={() => setProfileDir(p.dir)}
-                  />
-                  <span className={styles.profileDir}>{p.dir}</span>
-                  <span className={styles.profileName}>{p.name}</span>
+              {!editing && (
+                <label className={styles.profile} data-checked={fresh}>
+                  <input type="radio" name="profile" checked={fresh} onChange={() => setFresh(true)} />
+                  <span className={styles.profileText}>
+                    <span className={styles.profileDir}>
+                      <PlusIcon size={16} /> New profile for this account
+                    </span>
+                    <span className={styles.profileHint}>
+                      Hopper makes an empty {info?.name ?? "browser"} profile and opens {providerName} in it. Sign in
+                      there once{email.trim() ? ` with ${email.trim()}` : ""}.
+                    </span>
+                  </span>
                 </label>
-              ))}
+              )}
+              {profileList.map((p) => {
+                const other = usedBy(p.dir);
+                return (
+                  <label key={p.dir} className={styles.profile} data-checked={!fresh && profileDir === p.dir}>
+                    <input
+                      type="radio"
+                      name="profile"
+                      value={p.dir}
+                      checked={!fresh && profileDir === p.dir}
+                      onChange={() => {
+                        setFresh(false);
+                        setProfileDir(p.dir);
+                      }}
+                    />
+                    <span className={styles.profileText}>
+                      <span className={styles.profileDir}>{p.name}</span>
+                      {other && (
+                        <span className={styles.profileHint}>
+                          Used by {other.label}
+                          {other.email && ` (${other.email})`}
+                        </span>
+                      )}
+                    </span>
+                    <span className={styles.profileName}>{p.dir}</span>
+                  </label>
+                );
+              })}
             </div>
           )}
           {duplicate && (
             <p className={styles.warn} role="status">
-              "{duplicate.label}" already uses this {providerName} profile.
+              "{duplicate.label}" already signs in to {providerName} in this profile, so both would open the same
+              login. Pick another profile or a new one.
             </p>
           )}
         </fieldset>
 
-        <p className={d.note}>Sign in once inside that profile. Hopper never sees your password.</p>
+        {error && (
+          <p className={styles.warn} role="alert">
+            {error}
+          </p>
+        )}
+        <p className={d.note}>You sign in yourself. Hopper never sees your password or cookies.</p>
       </div>
 
       <footer className={d.footer}>
@@ -257,7 +333,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
           Cancel
         </button>
         <button type="submit" className="btn btn-primary" disabled={!canSave}>
-          {editing ? "Save changes" : "Add account"}
+          {saving ? "Setting up..." : editing ? "Save changes" : fresh ? "Add and sign in" : "Add account"}
         </button>
       </footer>
     </form>

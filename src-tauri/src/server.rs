@@ -164,6 +164,7 @@ async fn serve(app: AppHandle, listener: StdListener, mut stopped: watch::Receiv
     let api = Router::new()
         .route("/api/data", get(get_data).put(save_data))
         .route("/api/browsers", get(browsers))
+        .route("/api/browsers/{kind}/profiles", post(new_profile))
         .route("/api/shortcut-errors", get(shortcut_errors))
         .route("/api/accounts/{id}/open", post(open_account))
         .route("/api/briefs/{id}", get(read_brief).put(write_brief).delete(delete_brief))
@@ -270,6 +271,14 @@ async fn browsers() -> Result<Json<Vec<platform::BrowserInfo>>, ApiError> {
         .await
         .map(Json)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
+}
+
+async fn new_profile(Path(kind): Path<String>) -> Result<Json<platform::Profile>, ApiError> {
+    tauri::async_runtime::spawn_blocking(move || platform::new_profile(&kind))
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map(Json)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e))
 }
 
 async fn shortcut_errors(State(app): State<AppHandle>) -> Json<Vec<settings::ShortcutError>> {

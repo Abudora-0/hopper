@@ -12,8 +12,8 @@
 .logo {
   display: grid;
   place-items: center;
-  height: 56px;
-  margin-bottom: 32px;
+  height: 64px;
+  margin-bottom: 28px;
 }
 
 .list {
@@ -48,8 +48,8 @@
 
 /* More than three providers: smaller tiles in a scrolling list. */
 .rail[data-compact="true"] .logo {
-  height: 44px;
-  margin-bottom: 16px;
+  height: 52px;
+  margin-bottom: 14px;
 }
 
 .rail[data-compact="true"] .list {

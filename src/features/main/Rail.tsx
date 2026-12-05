@@ -27,7 +27,7 @@ export function Rail({ providers, accounts, selected, now, onSelect, onAddProvid
   return (
     <nav className={styles.rail} data-compact={compact} aria-label="Providers">
       <span className={styles.logo}>
-        <HopperLogo size={compact ? 34 : 40} />
+        <HopperLogo size={compact ? 50 : 62} />
       </span>
       <ul className={styles.list}>
         {providers.map((p) => {

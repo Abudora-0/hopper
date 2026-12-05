@@ -110,8 +110,6 @@
 .profiles {
   display: grid;
   gap: 10px;
-  max-height: 250px;
-  overflow-y: auto;
 }
 
 .profile {
@@ -135,15 +133,31 @@
   background: var(--p-soft);
 }
 
+.profileText {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+}
+
 .profileDir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 17px;
   font-weight: 700;
 }
 
+.profileHint {
+  color: var(--p-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .profileName {
+  flex: none;
   margin-left: auto;
   color: var(--p-muted);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .empty {

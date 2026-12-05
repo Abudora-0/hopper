@@ -155,6 +155,7 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
                     )}
                   </span>
                 </div>
+                {account.email && <span className={styles.email}>{account.email}</span>}
                 {account.tag && <span className="tag-pill">{account.tag}</span>}
                 <span className={styles.where}>
                   {BROWSER_NAMES[account.browser]} · {account.profileName || account.profileDir}

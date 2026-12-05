@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { LOGO_ARC, LOGO_ARROW, LOGO_DOTS } from "./marks/HopperLogo";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -69,12 +70,14 @@ export const MoreIcon = (p: IconProps) => (
 );
 
 /** Two stops joined by a hop, echoing the logo. */
+/** The Hopper mark in one color. */
 export const HandoffIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <circle cx={5} cy={18} r={2} />
-    <circle cx={19} cy={18} r={2} />
-    <path d="M5 14C5 4.5 19 4.5 19 13" />
-    <path d="M16 10.5l3 3 3-3" />
+  <Icon viewBox="0 0 120 120" strokeWidth={10} {...p}>
+    <path d={LOGO_ARC} />
+    <path d={LOGO_ARROW} />
+    {LOGO_DOTS.map((cx) => (
+      <circle key={cx} cx={cx} cy={92} r={13} fill="currentColor" stroke="none" />
+    ))}
   </Icon>
 );
 

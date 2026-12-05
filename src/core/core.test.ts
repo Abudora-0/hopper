@@ -20,6 +20,7 @@ function account(id: string, extra: Partial<Account> = {}): Account {
     id,
     provider: "claude",
     label: id,
+    email: "",
     tag: "Study",
     browser: "brave",
     profileDir: "Default",

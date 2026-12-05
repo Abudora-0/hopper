@@ -24,6 +24,8 @@ export const accountSchema = z.object({
   id: z.string().min(1),
   provider: providerIdSchema,
   label: z.string().min(1).max(60),
+  /** Which login this is, typed by the user. Only shown, never used to sign in. */
+  email: z.string().max(120).default(""),
   tag: z.string().max(30),
   browser: browserKindSchema,
   profileDir: z.string().min(1),

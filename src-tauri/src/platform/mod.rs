@@ -9,6 +9,7 @@ mod linux;
 mod windows;
 
 use std::ffi::OsString;
+use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
@@ -115,6 +116,50 @@ pub fn launch(kind: &str, profile_dir: &str, url: &str) -> Result<(), String> {
     };
     args.push(url.into());
     spawn(Command::new(&install.exe).args(args)).map_err(|e| format!("Could not start {name}: {e}"))
+}
+
+/// Makes an empty profile for one account, so each account keeps its own
+/// sign-in. The browser fills it in the first time Hopper opens it.
+pub fn new_profile(kind: &str) -> Result<Profile, String> {
+    if kind == "firefox" {
+        let install = find_install(&firefox::EXE, &firefox::DATA_DIR).ok_or("Firefox is not installed.")?;
+        let root = install.data_dir.ok_or("Open Firefox once so it sets up its profiles, then try again.")?;
+        let taken: Vec<String> = firefox::read_profiles(&root).into_iter().map(|p| p.name).collect();
+        let name = free_name(|n| taken.iter().any(|t| t == n));
+        let status = Command::new(&install.exe)
+            .arg("-CreateProfile")
+            .arg(&name)
+            .status()
+            .map_err(|e| format!("Could not start Firefox: {e}"))?;
+        if !status.success() {
+            return Err("Firefox could not create the profile.".into());
+        }
+        let dir = firefox::read_profiles(&root)
+            .into_iter()
+            .find(|p| p.name == name)
+            .map(|p| p.dir)
+            .ok_or("Firefox did not list the new profile.")?;
+        return Ok(Profile { dir, name });
+    }
+
+    let browser = chromium::BROWSERS
+        .iter()
+        .find(|b| b.kind == kind)
+        .ok_or_else(|| format!("{kind} is not supported."))?;
+    let install = find_install(&browser.exe, &browser.data_dir)
+        .ok_or_else(|| format!("{} is not installed.", browser.name))?;
+    let data_dir = install
+        .data_dir
+        .ok_or_else(|| format!("Open {} once so it sets up its profiles, then try again.", browser.name))?;
+    let known = chromium::read_profiles(&data_dir);
+    let name = free_name(|n| data_dir.join(n).exists() || known.iter().any(|p| p.dir == n));
+    // Claiming the folder now keeps two new accounts from getting the same one.
+    fs::create_dir(data_dir.join(&name)).map_err(|e| format!("Could not create the {} profile: {e}", browser.name))?;
+    Ok(Profile { dir: name.clone(), name })
+}
+
+fn free_name(taken: impl Fn(&str) -> bool) -> String {
+    (1..).map(|n| format!("Hopper {n}")).find(|n| !taken(n)).expect("a free profile name")
 }
 
 /// Opens a link in the default browser, or a folder in the file manager.

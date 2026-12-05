@@ -18,7 +18,7 @@ Hopper runs in the tray. Close the window and it keeps running; quit it from the
 
 ## Using it
 
-1. **Add an account:** pick the provider and the browser, then pick the profile you're signed in to. Brave, Edge, Chrome and Firefox profiles are detected automatically.
+1. **Add an account:** pick the provider and the browser, then a browser profile. Every account needs its own profile, because a profile holds one login per site. Pick a profile you're already signed in to, or choose **New profile for this account**: Hopper makes an empty profile and opens the provider in it, and you sign in there once with that account's email. Brave, Edge, Chrome and Firefox profiles are detected automatically.
 2. **Open an account:** click its stone to open the provider's site in that profile.
 3. **Mark a limit:** when a provider says you've hit your limit, press **Limit hit** and choose when the account resets. It shows as resting with a countdown.
 4. **Hop:** press **Hop** or the global shortcut to open the next ready account.

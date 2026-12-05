@@ -10,6 +10,7 @@ const account = (id: string, provider: string): Account => ({
   id,
   provider,
   label: id,
+  email: "",
   tag: "",
   browser: "brave",
   profileDir: "Default",

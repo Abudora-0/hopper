@@ -25,6 +25,11 @@ pub async fn detect_browsers() -> Vec<platform::BrowserInfo> {
 }
 
 #[tauri::command]
+pub async fn new_profile(browser: String) -> Result<platform::Profile, String> {
+    platform::new_profile(&browser)
+}
+
+#[tauri::command]
 pub fn open_account(app: AppHandle, id: String) -> Result<(), String> {
     actions::open_account(&app, &id)
 }

@@ -104,7 +104,7 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
             <p className={styles.cardHint}>The quick choices shown in the Limit hit dialog</p>
             {data.providers.map((p) => (
               <div key={p.id} className={styles.presetRow} style={providerVars(p)}>
-                <ProviderTile provider={p} size={52} />
+                <ProviderTile provider={p} size={40} />
                 <span className={styles.presetName}>{p.name}</span>
                 <ul className={styles.presetChips} aria-label={`${p.name} presets`}>
                   {p.cooldownPresets.map((preset, i) => (

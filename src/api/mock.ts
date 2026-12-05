@@ -16,6 +16,7 @@ function seed(): HopperData {
     id,
     provider: "claude",
     label: id,
+    email: "",
     tag: "Study",
     browser: "brave",
     profileDir: "Default",
@@ -116,6 +117,15 @@ export function createMockApi(): HopperApi {
       return revision;
     },
     detectBrowsers: async () => BROWSERS,
+    newProfile: async (browser) => {
+      const info = BROWSERS.find((b) => b.kind === browser)!;
+      const taken = new Set(info.profiles.map((p) => p.dir));
+      let n = 1;
+      while (taken.has(`Hopper ${n}`)) n++;
+      const profile = { dir: `Hopper ${n}`, name: `Hopper ${n}` };
+      info.profiles.push(profile);
+      return profile;
+    },
     openAccount: async (id) => {
       const data = read() as HopperData;
       const account = data.accounts.find((a) => a.id === id);

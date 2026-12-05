@@ -7,8 +7,10 @@ interface Props {
   title?: string;
 }
 
-const ARC = "M24 70 C 24 6, 96 6, 96 62";
-const ARROW = "M85 54 L96 66 L107 54";
+// Shared with HandoffIcon, which draws the same mark in one color.
+export const LOGO_ARC = "M24 70 C 24 6, 96 6, 96 62";
+export const LOGO_ARROW = "M85 54 L96 66 L107 54";
+export const LOGO_DOTS = [24, 60, 96];
 
 export function HopperLogo({ size = 40, variant = "color", title = "Hopper" }: Props) {
   const gradientId = useId();
@@ -27,8 +29,8 @@ export function HopperLogo({ size = 40, variant = "color", title = "Hopper" }: P
         </defs>
       )}
       <g fill="none" stroke={stroke} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round">
-        <path d={ARC} />
-        <path d={ARROW} />
+        <path d={LOGO_ARC} />
+        <path d={LOGO_ARROW} />
       </g>
       <circle cx={24} cy={92} r={13} fill={mono ? "currentColor" : "#FF7A3D"} />
       <circle cx={60} cy={92} r={13} fill={mono ? "currentColor" : "#2EE59D"} />

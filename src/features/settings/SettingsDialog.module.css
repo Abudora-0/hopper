@@ -79,16 +79,20 @@
   font-size: 14px;
 }
 
+/* Provider on one line, its chips on a full-width grid below. */
 .presetRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  min-height: 74px;
+  gap: 12px 16px;
+  padding: 14px 0;
+}
+
+.presetRow + .presetRow {
+  border-top: 1px solid var(--border);
 }
 
 .presetName {
-  width: 90px;
-  flex: none;
   font-size: 17px;
   font-weight: 700;
 }
@@ -105,8 +109,10 @@
 }
 
 .presetChip {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: var(--tap);
   padding: 0 18px;
@@ -118,22 +124,44 @@
   font-weight: 700;
 }
 
+/* Same-width cells, so every provider's chips line up in columns. */
+.presetRow .presetChips {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(auto-fill, 112px);
+}
+
 .presetRow .presetChip {
+  width: 100%;
+  padding: 0 12px;
   color: var(--p-ink);
 }
 
+.presetRow .addWrap {
+  justify-self: center;
+}
+
+/* A corner badge, so showing it never changes the chip's width. */
 .chipX {
-  width: 0;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--p-deep);
+  color: #fff;
   opacity: 0;
+  transform: scale(0.6);
   transition:
-    width 150ms var(--ease),
-    opacity 150ms var(--ease);
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease);
 }
 
 .presetChip:hover:not(:disabled) .chipX,
 .presetChip:focus-visible .chipX {
-  width: 14px;
   opacity: 1;
+  transform: scale(1);
 }
 
 .presetChip:disabled {

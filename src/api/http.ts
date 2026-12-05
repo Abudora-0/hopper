@@ -1,5 +1,5 @@
 import { createSseParser } from "./sse";
-import type { BrowserInfo, HopperApi, ShortcutError, Snapshot, Unlisten } from "./types";
+import type { BrowserInfo, BrowserProfile, HopperApi, ShortcutError, Snapshot, Unlisten } from "./types";
 
 // Talks to the server Hopper runs on 127.0.0.1 when the browser view is on.
 
@@ -90,6 +90,7 @@ export function createHttpApi(): HopperApi {
     getData: () => request<Snapshot>("GET", "data"),
     saveData: (data, baseRevision) => request<number>("PUT", "data", { data, baseRevision }),
     detectBrowsers: () => request<BrowserInfo[]>("GET", "browsers"),
+    newProfile: (browser) => request<BrowserProfile>("POST", `browsers/${browser}/profiles`),
     openAccount: (id) => request("POST", `accounts/${encodeURIComponent(id)}/open`),
     showMain: noop,
     closeWindow: noop,

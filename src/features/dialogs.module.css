@@ -5,6 +5,9 @@
   flex-direction: column;
   width: 560px;
   max-width: calc(100vw - 32px);
+  /* Matches the dialog's own limit, so only the body scrolls and the
+     scrollbar never runs over the colored header. */
+  max-height: calc(100vh - 48px);
   color: var(--p-ink);
 }
 
@@ -14,6 +17,7 @@
   align-items: center;
   gap: 18px;
   padding: 26px 28px 26px 32px;
+  flex: none;
   border-radius: 28px 28px 32px 32px;
   background: var(--p-gradient);
   color: var(--p-ink);
@@ -52,7 +56,9 @@
 .body {
   display: grid;
   gap: 20px;
+  min-height: 0;
   padding: 24px 32px 4px;
+  overflow-y: auto;
 }
 
 .note {
@@ -63,6 +69,7 @@
 
 .footer {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;

@@ -49,6 +49,7 @@ pub fn run() {
             commands::get_data,
             commands::save_data,
             commands::detect_browsers,
+            commands::new_profile,
             commands::open_account,
             commands::show_main,
             commands::quit_app,

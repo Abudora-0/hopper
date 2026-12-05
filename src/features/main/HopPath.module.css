@@ -131,6 +131,17 @@
   font-size: 16px;
 }
 
+.email {
+  max-width: 220px;
+  overflow: hidden;
+  margin-top: -4px;
+  color: var(--p-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .empty {
   display: grid;
   justify-items: center;
