@@ -30,3 +30,7 @@ src-tauri/gen/schemas
 
 # Installers kept after build output is cleaned
 releases/
+
+# Landing page: the installer is copied in at deploy time
+site/downloads/
+.vercel

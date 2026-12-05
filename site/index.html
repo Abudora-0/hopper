@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hopper: switch AI accounts when one hits its limit</title>
+    <meta
+      name="description"
+      content="Hopper is a small desktop app that tracks your Claude, ChatGPT and Gemini accounts, shows which ones are resting after a usage limit, and opens the next ready one."
+    />
+    <meta name="theme-color" content="#16111F" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Hopper" />
+    <meta property="og:description" content="When one AI account hits its limit, hop to the next one." />
+    <meta property="og:url" content="https://hopperr.vercel.app/" />
+    <meta property="og:image" content="https://hopperr.vercel.app/img/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="hopper.svg" />
+    <link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top wrap">
+      <a class="brand" href="./">
+        <img src="hopper.svg" alt="" width="40" height="40" />
+        <span>Hopper</span>
+      </a>
+      <nav aria-label="Page">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#specs">Specifications</a>
+        <a href="#releases">Releases</a>
+        <a href="https://github.com/Abudora-0/hopper">GitHub</a>
+      </nav>
+      <a class="btn btn-ink" href="#releases">Download</a>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <h1>When one account hits its limit, hop to the next.</h1>
+        <div class="hero-side">
+          <p>
+            Hopper is a small Windows app for people with more than one Claude, ChatGPT or Gemini account. It remembers
+            which ones are resting, counts down until they're back, and opens the next ready one in its own browser
+            profile.
+          </p>
+          <div class="actions">
+            <a class="btn btn-ink btn-big" href="downloads/Hopper_0.1.0_x64-setup.exe" download>
+              Download for Windows
+            </a>
+            <a class="btn btn-line btn-big" href="https://github.com/Abudora-0/hopper">View on GitHub</a>
+          </div>
+          <p class="fine">Version 0.1.0, 2 MB installer, no admin rights needed.</p>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="demo-title">
+        <h2 id="demo-title" class="visually-hidden">Try it with sample accounts</h2>
+        <div class="demo" id="demo" data-provider="claude">
+          <div class="demo-head">
+            <div class="providers" role="group" aria-label="Provider">
+              <button type="button" data-pick="claude" aria-pressed="true">Claude</button>
+              <button type="button" data-pick="chatgpt" aria-pressed="false">ChatGPT</button>
+              <button type="button" data-pick="gemini" aria-pressed="false">Gemini</button>
+            </div>
+            <p class="demo-count" id="demo-count"></p>
+          </div>
+
+          <div class="track" id="track">
+            <svg class="track-path" aria-hidden="true"></svg>
+            <ol class="stones" id="stones" aria-label="Sample accounts"></ol>
+            <span class="hopper-dot" id="dot" aria-hidden="true"></span>
+          </div>
+
+          <div class="dock">
+            <div class="dock-text" aria-live="polite">
+              <strong id="dock-title"></strong>
+              <span id="dock-detail"></span>
+            </div>
+            <button type="button" class="btn btn-deep" id="hop">Hop</button>
+            <button type="button" class="btn btn-deep-line" id="limit">Limit hit</button>
+          </div>
+        </div>
+        <p class="demo-note">
+          Sample accounts, so press anything. In the app, Hop opens that account's site in its browser profile.
+          <button type="button" class="text-btn" id="reset">Reset the sample</button>
+        </p>
+        <noscript><p class="demo-note">Turn on JavaScript to try the sample.</p></noscript>
+      </section>
+
+      <section id="features" class="features">
+        <div class="feature wrap">
+          <div class="feature-text">
+            <h2>Mark a limit once, then forget about it</h2>
+            <p>
+              Press <strong>Limit hit</strong> and pick when the account resets: one of the provider's quick choices, or
+              your own time. Hopper saves an exact clock time, so the countdown stays right after a restart.
+            </p>
+            <p>When the account is ready again you get a desktop notification, with a sound if you want one.</p>
+          </div>
+          <figure class="shot shot-claude">
+            <img
+              src="img/limit.webp"
+              width="1920"
+              height="1230"
+              loading="lazy"
+              alt="The Limit hit dialog with reset choices of 1 hour, 3 hours, 5 hours or tomorrow, and a custom time field."
+            />
+          </figure>
+        </div>
+
+        <div class="feature feature-flip wrap">
+          <div class="feature-text">
+            <h2>Switch from the tray without opening the app</h2>
+            <p>
+              The switcher shows every account at a glance. Click a ready one to open it, or let the top button pick for
+              you. Three global shortcuts work from any window, and you can change all of them.
+            </p>
+            <dl class="keys">
+              <div>
+                <dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>H</kbd></dt>
+                <dd>Hop to the next ready account</dd>
+              </div>
+              <div>
+                <dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>H</kbd></dt>
+                <dd>Open the switcher</dd>
+              </div>
+              <div>
+                <dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>C</kbd></dt>
+                <dd>Wrap a copied reply as context for another assistant</dd>
+              </div>
+            </dl>
+          </div>
+          <figure class="shot shot-chatgpt shot-narrow">
+            <img
+              src="img/switcher.webp"
+              width="540"
+              height="960"
+              loading="lazy"
+              alt="The tray switcher listing Claude, ChatGPT and Gemini accounts with ready checks and countdown rings."
+            />
+          </figure>
+        </div>
+
+        <div class="feature wrap">
+          <div class="feature-text">
+            <h2>Take the work with you</h2>
+            <p>
+              Handoff builds a prompt for the next assistant. Copy the summary request into the chat you're leaving,
+              paste the reply back, choose where it goes, and Hopper copies the finished pack and opens the account.
+            </p>
+            <p>
+              Each project can keep a brief with its goals, decisions and open questions. It goes at the top of every
+              pack, and it's a plain markdown file you can edit anywhere.
+            </p>
+          </div>
+          <figure class="shot shot-gemini">
+            <img
+              src="img/handoff.webp"
+              width="1920"
+              height="1230"
+              loading="lazy"
+              alt="The Handoff screen going from Claude to Gemini, with a box for the pasted summary and a project brief panel."
+            />
+          </figure>
+        </div>
+
+        <div class="wrap more">
+          <h2>Also in the box</h2>
+          <dl>
+            <div>
+              <dt>Your own providers</dt>
+              <dd>Add any assistant that has a web address and give it a color. Claude, ChatGPT and Gemini are built in.</dd>
+            </div>
+            <div>
+              <dt>A profile for every account</dt>
+              <dd>Hopper finds your Brave, Edge, Chrome and Firefox profiles, or makes an empty one for a new account.</dd>
+            </div>
+            <div>
+              <dt>Tags</dt>
+              <dd>Label accounts Study, Work or Personal, filter by tag, and hop only within it.</dd>
+            </div>
+            <div>
+              <dt>Routes</dt>
+              <dd>Say which assistant suits reasoning, long material or code, so a handoff starts in the right place.</dd>
+            </div>
+            <div>
+              <dt>Browser view</dt>
+              <dd>Use Hopper in a browser tab or install it as a PWA. It's served only on your own machine.</dd>
+            </div>
+            <div>
+              <dt>Export and import</dt>
+              <dd>Move your account list to another computer from Settings. Logins don't travel with it.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="steps wrap" aria-labelledby="steps-title">
+        <h2 id="steps-title">Setting up</h2>
+        <ol>
+          <li>
+            <h3>Add an account</h3>
+            <p>Pick the provider, the browser and a browser profile. Each account needs its own.</p>
+          </li>
+          <li>
+            <h3>Sign in once</h3>
+            <p>If the profile is new, Hopper opens the provider in it and you sign in there as usual.</p>
+          </li>
+          <li>
+            <h3>Mark limits as they happen</h3>
+            <p>Press Limit hit and say when the account resets.</p>
+          </li>
+          <li>
+            <h3>Hop</h3>
+            <p>Use the button, the tray or Ctrl + Alt + H to open the next ready account.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="privacy" class="privacy wrap">
+        <h2>Hopper never sees your passwords or cookies.</h2>
+        <div>
+          <p>
+            You sign in inside your own browser, in a profile that belongs to that account. Hopper only asks the browser
+            to open that profile. It doesn't read, store or automate logins, and it never reads your chats. Handoff is
+            copy and paste that you control.
+          </p>
+          <p>
+            Your data stays on your computer as one JSON file and a folder of markdown briefs. There's no sign-up and no
+            Hopper server.
+          </p>
+        </div>
+      </section>
+
+      <section id="specs" class="specs wrap" aria-labelledby="specs-title">
+        <h2 id="specs-title">Specifications</h2>
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">Platform</th>
+              <td>Windows 10 and 11, 64-bit. Linux can be built from source.</td>
+            </tr>
+            <tr>
+              <th scope="row">Installer</th>
+              <td>NSIS setup, 2 MB, installs for the current user</td>
+            </tr>
+            <tr>
+              <th scope="row">Runtime</th>
+              <td>Microsoft Edge WebView2, normally already on Windows 10 and 11</td>
+            </tr>
+            <tr>
+              <th scope="row">Browsers</th>
+              <td>Brave, Microsoft Edge, Google Chrome, Firefox</td>
+            </tr>
+            <tr>
+              <th scope="row">Providers</th>
+              <td>Claude, ChatGPT, Gemini, plus any you add</td>
+            </tr>
+            <tr>
+              <th scope="row">Data location</th>
+              <td><code>%APPDATA%\app.hopper.desktop</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Browser view</th>
+              <td>Served on <code>127.0.0.1</code> only, opened with a pairing link</td>
+            </tr>
+            <tr>
+              <th scope="row">Built with</th>
+              <td>Tauri 2, Rust, React 19, TypeScript</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="releases" class="releases">
+        <div class="wrap">
+          <h2>Releases</h2>
+          <article class="release">
+            <div class="release-main">
+              <h3>Hopper 0.1.0</h3>
+              <p class="release-date">First release, <time datetime="2026-12-05">5 December 2026</time></p>
+              <ul>
+                <li>Account tracking with cooldown countdowns, tray switcher and global shortcuts</li>
+                <li>Handoff packs, project briefs and the clipboard shortcut</li>
+                <li>Custom providers and a separate browser profile for each account</li>
+                <li>Browser view that can be installed as a PWA</li>
+              </ul>
+              <a href="https://github.com/Abudora-0/hopper/releases/tag/v0.1.0">Release on GitHub</a>
+              <p class="release-small">The GitHub repository is private for now, so that link needs access.</p>
+            </div>
+            <div class="release-get">
+              <a class="btn btn-light btn-big" href="downloads/Hopper_0.1.0_x64-setup.exe" download>
+                Download setup (.exe)
+              </a>
+              <p class="file">Hopper_0.1.0_x64-setup.exe, 2 MB</p>
+              <p class="release-small">
+                The installer isn't code signed yet. If Windows SmartScreen stops it, choose <em>More info</em>, then
+                <em>Run anyway</em>.
+              </p>
+              <div class="hash">
+                <span>SHA-256</span>
+                <code id="sha">6bacd0b3bd19913238cd848150b630f40bd2bbe56737a0bbcc290d8413ef8efb</code>
+                <button type="button" class="btn btn-ghost" id="copy-sha">Copy checksum</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="source">
+            <h3>Linux and building from source</h3>
+            <p>
+              There are no Linux downloads yet. With pnpm, Rust and the Tauri 2 prerequisites installed, you can build
+              <code>.deb</code>, <code>.rpm</code> and AppImage packages yourself.
+            </p>
+            <pre><code>pnpm install
+pnpm tauri build</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p>Hopper is an independent project. It isn't affiliated with Anthropic, OpenAI or Google.</p>
+        <a href="https://github.com/Abudora-0/hopper">GitHub</a>
+      </div>
+    </footer>
+
+    <script src="demo.js"></script>
+  </body>
+</html>
