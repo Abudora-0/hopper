@@ -1,9 +1,9 @@
-import type { ProviderId } from "../core/model";
+import type { Provider } from "../core/model";
 import { providerVars } from "../theme/providers";
 import { ProviderMark } from "./marks/ProviderMark";
 
 /** Gradient square with the provider's mark, always in that provider's own colors. */
-export function ProviderTile({ provider, size = 48, radius }: { provider: ProviderId; size?: number; radius?: number }) {
+export function ProviderTile({ provider, size = 48, radius }: { provider: Provider; size?: number; radius?: number }) {
   return (
     <span
       aria-hidden="true"

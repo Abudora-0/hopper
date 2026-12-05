@@ -1,0 +1,44 @@
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--p-gradient);
+  color: var(--p-ink);
+  cursor: pointer;
+}
+
+.swatch:hover {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--p-track);
+}
+
+.swatch[aria-checked="true"] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--p-deep);
+}
+
+.swatch:focus-visible {
+  outline: 3px solid var(--p-deep);
+  outline-offset: 4px;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 15px;
+  font-weight: 600;
+}

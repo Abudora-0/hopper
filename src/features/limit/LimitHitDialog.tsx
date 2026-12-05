@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { customResetAt, formatClock, presetLabel, presetResetAt, startCooldown } from "../../core/cooldown";
 import { replaceAccount } from "../../core/data";
 import { pickNext } from "../../core/hop";
+import { providerById } from "../../core/providers";
 import type { Account, HopperData } from "../../core/model";
 import { Dialog } from "../../components/controls";
 import { CloseIcon } from "../../components/icons";
@@ -17,7 +18,7 @@ export function LimitHitDialog({ account, data, onClose }: { account: Account; d
   const titleId = useId();
   const update = useApp((s) => s.update);
   const open = useApp((s) => s.open);
-  const provider = data.providers.find((p) => p.id === account.provider)!;
+  const provider = providerById(data.providers, account.provider);
   const presets = provider.cooldownPresets;
   // Captured once so the preset times do not drift while the dialog is open.
   const [now] = useState(() => Date.now());
@@ -42,11 +43,11 @@ export function LimitHitDialog({ account, data, onClose }: { account: Account; d
   };
 
   return (
-    <Dialog open onClose={onClose} labelledBy={titleId} style={providerVars(account.provider)}>
+    <Dialog open onClose={onClose} labelledBy={titleId} style={providerVars(provider)}>
       <div className={d.shell}>
         <header className={d.header}>
           <span className={d.headerIcon} aria-hidden="true">
-            <ProviderMark provider={account.provider} size={40} />
+            <ProviderMark provider={provider} size={40} />
           </span>
           <div>
             <h2 id={titleId} className={d.title}>

@@ -164,3 +164,23 @@
   color: var(--p-muted);
   text-align: center;
 }
+
+/* Laptop screens: keep the whole path and the dock in view. */
+@media (max-height: 820px) {
+  .scroller {
+    padding-top: 16px;
+  }
+
+  .item {
+    flex-basis: 200px;
+    gap: 8px;
+  }
+
+  .low {
+    margin-top: 44px;
+  }
+
+  .label {
+    font-size: 22px;
+  }
+}

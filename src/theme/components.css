@@ -164,7 +164,7 @@
 }
 
 .input,
-.select select {
+.select-trigger {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
@@ -177,19 +177,20 @@
 }
 
 .input:hover,
-.select select:hover {
+.select-trigger:hover {
   border-color: color-mix(in srgb, var(--p-track) 50%, var(--p-deep));
 }
 
 .input:focus-visible,
-.select select:focus-visible {
+.select-trigger:focus-visible,
+.select-trigger[aria-expanded="true"] {
   outline: none;
   border-color: var(--p-deep);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-deep) 25%, transparent);
 }
 
 .input:disabled,
-.select select:disabled {
+.select-trigger:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -200,29 +201,74 @@
 }
 
 .select {
-  position: relative;
   display: inline-block;
   width: 100%;
 }
 
-.select select {
-  appearance: none;
-  padding-right: 44px;
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
   cursor: pointer;
 }
 
-.select select option {
-  background: #fff;
-  color: var(--text);
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .select-arrow {
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  transform: translateY(-50%);
+  flex: none;
+  transition: transform 150ms var(--ease);
+}
+
+.select-trigger[aria-expanded="true"] .select-arrow {
+  transform: rotate(180deg);
+}
+
+.select-list {
+  position: fixed;
+  z-index: 60;
+  max-height: 300px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(26 20 36 / 0.2);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-track) transparent;
+}
+
+.select-list:focus {
+  outline: none;
+}
+
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
   color: var(--p-ink);
-  pointer-events: none;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.select-option[data-active="true"] {
+  background: var(--p-soft);
+}
+
+.select-option[aria-selected="true"] {
+  color: var(--p-deep);
 }
 
 input[type="checkbox"],

@@ -1,4 +1,5 @@
-import type { HandoffSource, HopperData, Provider, Route, Workspace } from "./model";
+import { slugId } from "./data";
+import { OTHER_SOURCE, type HopperData, type Provider, type Route, type Workspace } from "./model";
 
 // Handoff is a copy-and-paste flow the user drives. Hopper never reads or
 // writes chats: it builds text for the user to paste.
@@ -56,24 +57,13 @@ export function currentRoute(data: HopperData): Route | null {
   );
 }
 
-export function sourceName(source: HandoffSource, providers: Provider[]): string | null {
-  return source === "other" ? null : (providers.find((p) => p.id === source)?.name ?? source);
+export function sourceName(source: string, providers: Provider[]): string | null {
+  return source === OTHER_SOURCE ? null : (providers.find((p) => p.id === source)?.name ?? source);
 }
 
 /** Readable, stable id that also names the brief file, e.g. "thesis-3fa2". */
 export function workspaceId(name: string, taken: Set<string>): string {
-  const slug =
-    name
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "project";
-  for (;;) {
-    const id = `${slug}-${Math.random().toString(16).slice(2, 6).padEnd(4, "0")}`;
-    if (!taken.has(id)) return id;
-  }
+  return slugId(name, taken, "project");
 }
 
 export function newWorkspace(name: string, data: HopperData, now: number): Workspace {

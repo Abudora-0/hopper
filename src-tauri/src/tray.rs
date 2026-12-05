@@ -132,8 +132,18 @@ pub fn toggle_switcher(app: &AppHandle) {
     let w = window.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::Focused(false) = event {
-            *handle.state::<SwitcherBlur>().0.lock().unwrap() = Some(Instant::now());
-            let _ = w.close();
+            // WebView2 taking focus inside the window also reports a blur, so
+            // close only if the window is still unfocused a moment later.
+            let handle = handle.clone();
+            let w = w.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(120));
+                if w.is_focused().unwrap_or(false) {
+                    return;
+                }
+                *handle.state::<SwitcherBlur>().0.lock().unwrap() = Some(Instant::now());
+                let _ = w.close();
+            });
         }
     });
 }

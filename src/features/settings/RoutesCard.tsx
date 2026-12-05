@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { newId } from "../../core/data";
-import { PROVIDER_IDS, type HopperData, type Route } from "../../core/model";
+import type { HopperData, Provider, Route } from "../../core/model";
+import { providerById } from "../../core/providers";
 import { Select } from "../../components/controls";
 import { CloseIcon, PlusIcon } from "../../components/icons";
 import { ProviderTile } from "../../components/ProviderTile";
@@ -24,7 +25,7 @@ export function RoutesCard({ data }: { data: HopperData }) {
           <RouteRow
             key={route.id}
             route={route}
-            providerName={(id) => data.providers.find((p) => p.id === id)?.name ?? id}
+            providers={data.providers}
             onChange={(values) => void patch(route.id, values)}
             onRemove={() => void setRoutes((routes) => routes.filter((r) => r.id !== route.id))}
           />
@@ -45,12 +46,12 @@ export function RoutesCard({ data }: { data: HopperData }) {
 
 function RouteRow({
   route,
-  providerName,
+  providers,
   onChange,
   onRemove,
 }: {
   route: Route;
-  providerName(id: Route["provider"]): string;
+  providers: Provider[];
   onChange(values: Partial<Route>): void;
   onRemove(): void;
 }) {
@@ -60,7 +61,7 @@ function RouteRow({
 
   return (
     <li className={styles.routeRow}>
-      <ProviderTile provider={route.provider} size={44} />
+      <ProviderTile provider={providerById(providers, route.provider)} size={44} />
       <div className={styles.routeFields}>
         <div className={styles.routeTop}>
           <input
@@ -77,16 +78,11 @@ function RouteRow({
           />
           <Select
             className={styles.routeProvider}
-            aria-label={`Provider for ${route.label}`}
+            label={`Provider for ${route.label}`}
             value={route.provider}
-            onChange={(e) => onChange({ provider: e.target.value as Route["provider"] })}
-          >
-            {PROVIDER_IDS.map((id) => (
-              <option key={id} value={id}>
-                {providerName(id)}
-              </option>
-            ))}
-          </Select>
+            onChange={(provider) => onChange({ provider })}
+            options={providers.map((p) => ({ value: p.id, label: p.name }))}
+          />
           <button type="button" className="icon-btn" aria-label={`Remove ${route.label}`} onClick={onRemove}>
             <CloseIcon size={20} />
           </button>

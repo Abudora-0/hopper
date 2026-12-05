@@ -260,6 +260,42 @@
   color: var(--switch-accent);
 }
 
+.providerList {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.providerRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.providerText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.providerName {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.providerMeta {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .routeList {
   display: grid;
   gap: 18px;

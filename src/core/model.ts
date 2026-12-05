@@ -1,12 +1,18 @@
 import { z } from "zod";
 
-export const PROVIDER_IDS = ["claude", "chatgpt", "gemini"] as const;
+/** Always present and cannot be removed. Users can add their own next to them. */
+export const BUILTIN_PROVIDERS = ["claude", "chatgpt", "gemini"] as const;
 export const BROWSER_KINDS = ["brave", "edge", "chrome", "firefox"] as const;
-/** Where a handoff comes from: a provider, or any other assistant. */
-export const HANDOFF_SOURCES = [...PROVIDER_IDS, "other"] as const;
+/** Handoff source for an assistant Hopper does not track. */
+export const OTHER_SOURCE = "other";
 
-export const providerIdSchema = z.enum(PROVIDER_IDS);
+export const providerIdSchema = z.string().regex(/^[a-z0-9-]{1,48}$/);
 export const browserKindSchema = z.enum(BROWSER_KINDS);
+/** Only web pages: the URL is handed to a browser on its command line. */
+export const webUrlSchema = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//i.test(u), "Use a web address that starts with https://");
 
 export const presetSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("hours"), hours: z.number().positive().max(24 * 14) }),
@@ -36,9 +42,15 @@ export const accountSchema = z.object({
 
 export const providerSchema = z.object({
   id: providerIdSchema,
-  name: z.string(),
-  url: z.string().url(),
+  name: z.string().min(1).max(40),
+  url: webUrlSchema,
   cooldownPresets: z.array(presetSchema),
+  /** Custom providers only: the color their theme is built from. */
+  color: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .nullable()
+    .default(null),
 });
 
 export const settingsSchema = z.object({
@@ -80,7 +92,8 @@ export const uiStateSchema = z.object({
   tagFilter: z.string().nullable(),
   workspaceId: z.string().nullable().default(null),
   routeId: z.string().nullable().default(null),
-  handoffSource: z.enum(HANDOFF_SOURCES).default("claude"),
+  /** A provider id, or OTHER_SOURCE. */
+  handoffSource: z.string().default("claude"),
 });
 
 export const SCHEMA_VERSION = 1;
@@ -96,6 +109,7 @@ export const hopperDataSchema = z.object({
 });
 
 export type ProviderId = z.infer<typeof providerIdSchema>;
+export type BuiltinProviderId = (typeof BUILTIN_PROVIDERS)[number];
 export type BrowserKind = z.infer<typeof browserKindSchema>;
 export type Preset = z.infer<typeof presetSchema>;
 export type Account = z.infer<typeof accountSchema>;
@@ -104,7 +118,6 @@ export type Settings = z.infer<typeof settingsSchema>;
 export type UiState = z.infer<typeof uiStateSchema>;
 export type Route = z.infer<typeof routeSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;
-export type HandoffSource = (typeof HANDOFF_SOURCES)[number];
 export type HopperData = z.infer<typeof hopperDataSchema>;
 
 export const BROWSER_NAMES: Record<BrowserKind, string> = {

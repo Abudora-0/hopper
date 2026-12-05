@@ -76,3 +76,22 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+@media (max-height: 820px) {
+  .stone:not(.mini) {
+    --size: 128px;
+  }
+
+  .resting:not(.mini) {
+    --ring: 12px;
+  }
+
+  .stone:not(.mini) .countdown,
+  .stone:not(.mini) .readyText {
+    font-size: 28px;
+  }
+
+  .stone:not(.mini) .back {
+    font-size: 12px;
+  }
+}

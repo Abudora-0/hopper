@@ -136,6 +136,8 @@ pub struct SettingsView {
     pub shortcuts: Shortcuts,
     pub notify_on_ready: bool,
     pub play_sound: bool,
+    // camelCase would give "startWithOs"; the file says "startWithOS".
+    #[serde(rename = "startWithOS")]
     pub start_with_os: bool,
     pub show_next_reset_in_tray: bool,
     pub browser_view: bool,

@@ -74,8 +74,11 @@ You need Node.js with pnpm, Rust (stable), and the [Tauri v2 prerequisites](http
 pnpm install
 pnpm tauri dev      # run with hot reload
 pnpm test           # front-end tests
-pnpm tauri build    # installer in src-tauri/target/release/bundle
+pnpm release        # builds the installer into releases/ and deletes the release build output
+pnpm clean          # deletes all Rust build output
 ```
+
+Rust build output grows quickly, so run `pnpm clean` when you're not actively working on Hopper.
 
 `pnpm dev` alone runs the UI in a browser with sample data, without the desktop backend.
 

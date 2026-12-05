@@ -45,9 +45,26 @@
 }
 
 .summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
   margin: 0;
   color: var(--p-muted);
   font-size: 20px;
+}
+
+.editProvider {
+  min-height: var(--tap);
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--p-deep);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .filters {
@@ -109,4 +126,23 @@
   color: var(--p-muted);
   font-size: 14px;
   text-align: center;
+}
+
+@media (max-height: 820px) {
+  .stage {
+    padding-top: 32px;
+  }
+
+  .title {
+    font-size: clamp(56px, 6vw, 80px);
+  }
+
+  .path {
+    gap: 16px;
+    padding: 8px 0;
+  }
+
+  .privacy {
+    margin-top: 8px;
+  }
 }

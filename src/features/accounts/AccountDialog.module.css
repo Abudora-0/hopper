@@ -26,6 +26,14 @@
   opacity: 1;
 }
 
+.providerName {
+  max-width: 100%;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .provider[aria-checked="true"] {
   opacity: 1;
   border-color: #fff;

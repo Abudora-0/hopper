@@ -3,7 +3,8 @@ import { api } from "../../api";
 import { formatClock } from "../../core/cooldown";
 import { buildPack, currentRoute, sourceName, SUMMARY_REQUEST } from "../../core/handoff";
 import { accountsFor, nextReset, pickNext } from "../../core/hop";
-import { BROWSER_NAMES, HANDOFF_SOURCES, type HopperData, type UiState } from "../../core/model";
+import { BROWSER_NAMES, OTHER_SOURCE, type HopperData, type UiState } from "../../core/model";
+import { providerById } from "../../core/providers";
 import { Dialog } from "../../components/controls";
 import { CheckIcon, CloseIcon, CopyIcon, HandoffIcon } from "../../components/icons";
 import { ProviderTile } from "../../components/ProviderTile";
@@ -18,7 +19,7 @@ type Copied = "request" | "pack" | null;
 
 export function HandoffDialog({ open, data, onClose }: { open: boolean; data: HopperData; onClose(): void }) {
   const titleId = useId();
-  const target = currentRoute(data)?.provider ?? data.ui.lastProvider;
+  const target = providerById(data.providers, currentRoute(data)?.provider ?? data.ui.lastProvider);
   return (
     <Dialog open={open} onClose={onClose} labelledBy={titleId} style={providerVars(target)}>
       <HandoffBody data={data} titleId={titleId} onClose={onClose} />
@@ -44,7 +45,7 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
   const source = data.ui.handoffSource;
   const from = sourceName(source, data.providers);
   const route = currentRoute(data);
-  const target = data.providers.find((p) => p.id === (route?.provider ?? data.ui.lastProvider))!;
+  const target = providerById(data.providers, route?.provider ?? data.ui.lastProvider);
   const workspace = data.workspaces.find((w) => w.id === data.ui.workspaceId) ?? null;
   const next = pickNext(data.accounts, { provider: target.id }, now);
   const targetAccounts = accountsFor(data.accounts, target.id);
@@ -117,7 +118,7 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
           <li className={styles.step}>
             <h3 className={styles.stepTitle}>Ask the chat you are leaving for a summary</h3>
             <div className={styles.chips} role="group" aria-label="Assistant you are leaving">
-              {HANDOFF_SOURCES.map((s) => (
+              {[...data.providers.map((p) => p.id), OTHER_SOURCE].map((s) => (
                 <button
                   key={s}
                   type="button"
@@ -160,7 +161,7 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
               <div className={styles.routes} role="radiogroup" aria-labelledby={`${titleId}-routes`}>
                 {data.routes.map((r) => {
                   const selected = r.id === route?.id;
-                  const name = data.providers.find((p) => p.id === r.provider)?.name ?? r.provider;
+                  const to = providerById(data.providers, r.provider);
                   return (
                     <button
                       key={r.id}
@@ -170,10 +171,10 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
                       className={styles.route}
                       onClick={() => !selected && void setUi({ routeId: r.id })}
                     >
-                      <ProviderTile provider={r.provider} size={36} />
+                      <ProviderTile provider={to} size={36} />
                       <span className={styles.routeText}>
                         <span className={styles.routeLabel}>{r.label}</span>
-                        <span className={styles.routeProvider}>{name}</span>
+                        <span className={styles.routeProvider}>{to.name}</span>
                       </span>
                       {selected && <CheckIcon size={20} className={styles.routeCheck} />}
                     </button>

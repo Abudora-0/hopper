@@ -3,6 +3,7 @@ import { api } from "../../api";
 import { clearCooldown, formatDurationText, isReady } from "../../core/cooldown";
 import { replaceAccount } from "../../core/data";
 import { accountsFor, lastUsed, latestLimitHit, nextReset, pickNext } from "../../core/hop";
+import { isBuiltin, providerById } from "../../core/providers";
 import type { Account, HopperData, ProviderId } from "../../core/model";
 import { useNow } from "../../hooks/useNow";
 import { useApp } from "../../state/store";
@@ -11,6 +12,7 @@ import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { AccountDialog } from "../accounts/AccountDialog";
 import { HandoffDialog } from "../handoff/HandoffDialog";
 import { LimitHitDialog } from "../limit/LimitHitDialog";
+import { ProviderDialog } from "../providers/ProviderDialog";
 import { SettingsDialog } from "../settings/SettingsDialog";
 import { Dock } from "./Dock";
 import { HopPath, type StoneAction } from "./HopPath";
@@ -21,6 +23,7 @@ type Panel =
   | { kind: "settings" }
   | { kind: "handoff" }
   | { kind: "add" }
+  | { kind: "provider"; id: string | null }
   | { kind: "edit"; id: string }
   | { kind: "limit"; id: string }
   | { kind: "delete"; id: string }
@@ -44,7 +47,7 @@ export function MainWindow({ data }: { data: HopperData }) {
 
   const providerId = data.ui.lastProvider;
   const tag = data.ui.tagFilter;
-  const provider = data.providers.find((p) => p.id === providerId)!;
+  const provider = providerById(data.providers, providerId);
   const all = accountsFor(data.accounts, providerId);
   const shown = accountsFor(data.accounts, providerId, tag);
   const next = pickNext(data.accounts, { provider: providerId, tag }, now);
@@ -59,7 +62,7 @@ export function MainWindow({ data }: { data: HopperData }) {
       .filter((a) => isReady(a, now) && a.lastUsedAt !== null)
       .sort((x, y) => (y.lastUsedAt ?? 0) - (x.lastUsedAt ?? 0))[0] ?? next;
 
-  const theme = data.settings.rethemePerProvider ? providerVars(providerId) : themeVars(NEUTRAL_THEME);
+  const theme = data.settings.rethemePerProvider ? providerVars(provider) : themeVars(NEUTRAL_THEME);
   const usedTags = data.settings.tags.filter((t) => all.some((a) => a.tag === t));
 
   const setUi = (patch: Partial<HopperData["ui"]>) => update((d) => ({ ...d, ui: { ...d.ui, ...patch } }));
@@ -93,6 +96,7 @@ export function MainWindow({ data }: { data: HopperData }) {
         selected={providerId}
         now={now}
         onSelect={selectProvider}
+        onAddProvider={() => setPanel({ kind: "provider", id: null })}
         onSettings={() => setPanel({ kind: "settings" })}
         onHandoff={() => setPanel({ kind: "handoff" })}
       />
@@ -101,7 +105,18 @@ export function MainWindow({ data }: { data: HopperData }) {
           <div>
             <p className={styles.eyebrow}>Hopping on</p>
             <h1 className={styles.title}>{provider.name}</h1>
-            <p className={styles.summary}>{summary}</p>
+            <p className={styles.summary}>
+              {summary}
+              {!isBuiltin(provider.id) && (
+                <button
+                  type="button"
+                  className={styles.editProvider}
+                  onClick={() => setPanel({ kind: "provider", id: provider.id })}
+                >
+                  Edit provider
+                </button>
+              )}
+            </p>
           </div>
           {usedTags.length > 0 && (
             <div className={styles.filters} role="group" aria-label="Filter by purpose">
@@ -161,6 +176,12 @@ export function MainWindow({ data }: { data: HopperData }) {
 
       <SettingsDialog open={panel?.kind === "settings"} data={data} onClose={() => setPanel(null)} />
       <HandoffDialog open={panel?.kind === "handoff"} data={data} onClose={() => setPanel(null)} />
+      <ProviderDialog
+        open={panel?.kind === "provider"}
+        provider={panel?.kind === "provider" ? data.providers.find((p) => p.id === panel.id) : undefined}
+        data={data}
+        onClose={() => setPanel(null)}
+      />
       <AccountDialog
         open={panel?.kind === "add" || (panel?.kind === "edit" && !!panelAccount)}
         account={panel?.kind === "edit" ? panelAccount : undefined}

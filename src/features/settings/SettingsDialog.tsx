@@ -2,13 +2,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { api, type BrowserViewStatus, type ShortcutError } from "../../api";
 import { presetResetAt, presetShortLabel } from "../../core/cooldown";
 import { exportAccounts, importAccounts } from "../../core/data";
-import { BROWSER_KINDS, type BrowserKind, type HopperData, type Preset, type ProviderId, type Settings } from "../../core/model";
+import { BROWSER_KINDS, type HopperData, type Preset, type ProviderId, type Settings } from "../../core/model";
 import { Dialog, Select, Toggle } from "../../components/controls";
 import { CloseIcon, PlusIcon } from "../../components/icons";
 import { HopperLogo } from "../../components/marks/HopperLogo";
 import { ProviderTile } from "../../components/ProviderTile";
 import { useApp } from "../../state/store";
 import { providerVars } from "../../theme/providers";
+import { ProvidersCard } from "./ProvidersCard";
 import { RoutesCard } from "./RoutesCard";
 import { ShortcutField } from "./ShortcutField";
 import styles from "./SettingsDialog.module.css";
@@ -38,6 +39,7 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
   const scanBrowsers = useApp((s) => s.scanBrowsers);
   const shortcutErrors = useApp((s) => s.shortcutErrors);
   const showToast = useApp((s) => s.showToast);
+  const browserLabelId = useId();
   const [adding, setAdding] = useState<ProviderId | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const s = data.settings;
@@ -73,6 +75,7 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
       await update((d) => {
         const result = importAccounts(d, text);
         summary = `Imported ${result.added} new and updated ${result.updated} accounts.`;
+        if (result.skipped) summary += ` Skipped ${result.skipped} for providers this Hopper does not have.`;
         return result.data;
       });
       showToast(summary);
@@ -87,7 +90,7 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
   return (
     <div className={styles.body}>
       <header className={styles.header}>
-        <HopperLogo size={44} variant="mono" title="" />
+        <HopperLogo size={44} title="" />
         <h2 id={titleId}>Settings</h2>
         <button type="button" className={styles.close} onClick={onClose} aria-label="Close settings">
           <CloseIcon size={24} />
@@ -100,8 +103,8 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
             <h3>Cooldown presets</h3>
             <p className={styles.cardHint}>The quick choices shown in the Limit hit dialog</p>
             {data.providers.map((p) => (
-              <div key={p.id} className={styles.presetRow} style={providerVars(p.id)}>
-                <ProviderTile provider={p.id} size={52} />
+              <div key={p.id} className={styles.presetRow} style={providerVars(p)}>
+                <ProviderTile provider={p} size={52} />
                 <span className={styles.presetName}>{p.name}</span>
                 <ul className={styles.presetChips} aria-label={`${p.name} presets`}>
                   {p.cooldownPresets.map((preset, i) => (
@@ -155,20 +158,21 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
 
           <section className={styles.card}>
             <h3>Browsers</h3>
-            <label className={styles.inlineField}>
-              <span className="toggle-label">Default browser</span>
+            <div className={styles.inlineField}>
+              <span id={browserLabelId} className="toggle-label">
+                Default browser
+              </span>
               <Select
                 className={styles.browserSelect}
+                labelledBy={browserLabelId}
                 value={s.defaultBrowser}
-                onChange={(e) => setSettings({ defaultBrowser: e.target.value as BrowserKind })}
-              >
-                {BROWSER_KINDS.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {browsers.find((b) => b.kind === kind)?.name ?? kind}
-                  </option>
-                ))}
-              </Select>
-            </label>
+                onChange={(defaultBrowser) => setSettings({ defaultBrowser })}
+                options={BROWSER_KINDS.map((kind) => ({
+                  value: kind,
+                  label: browsers.find((b) => b.kind === kind)?.name ?? kind,
+                }))}
+              />
+            </div>
             <div className={styles.inlineField}>
               <span className={styles.found}>{found.length ? `Found: ${found.join(" · ")}` : "No browsers found yet"}</span>
               <button
@@ -183,6 +187,8 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
               </button>
             </div>
           </section>
+
+          <ProvidersCard data={data} />
 
           <RoutesCard data={data} />
 

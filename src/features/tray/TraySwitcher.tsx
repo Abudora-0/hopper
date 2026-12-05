@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { api } from "../../api";
 import { accountsFor, pickNext, readyCount } from "../../core/hop";
+import { providerById } from "../../core/providers";
 import type { Account, HopperData } from "../../core/model";
 import { ArrowRightIcon, HandoffIcon, SlidersIcon } from "../../components/icons";
 import { HopperLogo } from "../../components/marks/HopperLogo";
@@ -42,7 +43,7 @@ export function TraySwitcher({ data }: { data: HopperData }) {
   return (
     <div className={styles.panel}>
       <header className={styles.header}>
-        <HopperLogo size={36} variant="mono" title="" />
+        <HopperLogo size={36} title="" />
         <span className={styles.brand}>Hopper</span>
         <button
           type="button"
@@ -74,7 +75,7 @@ export function TraySwitcher({ data }: { data: HopperData }) {
         <button
           type="button"
           className={styles.hop}
-          style={providerVars(target.provider)}
+          style={providerVars(providerById(data.providers, target.provider))}
           onClick={() => void launch(target)}
           autoFocus
         >
@@ -93,9 +94,9 @@ export function TraySwitcher({ data }: { data: HopperData }) {
           const accounts = accountsFor(data.accounts, p.id);
           if (accounts.length === 0) return null;
           return (
-            <section key={p.id} className={styles.lane} style={providerVars(p.id)} aria-label={p.name}>
+            <section key={p.id} className={styles.lane} style={providerVars(p)} aria-label={p.name}>
               <div className={styles.laneHead}>
-                <ProviderTile provider={p.id} size={40} />
+                <ProviderTile provider={p} size={40} />
                 <h2>{p.name}</h2>
                 <span className={styles.laneCount}>
                   {readyCount(data.accounts, p.id, now)} of {accounts.length} ready

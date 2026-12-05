@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { newId, replaceAccount } from "../../core/data";
-import { BROWSER_KINDS, PROVIDER_IDS, type Account, type BrowserKind, type HopperData, type ProviderId } from "../../core/model";
+import { BROWSER_KINDS, type Account, type BrowserKind, type HopperData, type ProviderId } from "../../core/model";
+import { providerById } from "../../core/providers";
 import { Dialog, Select } from "../../components/controls";
 import { CloseIcon, PlusIcon } from "../../components/icons";
 import { ProviderMark } from "../../components/marks/ProviderMark";
@@ -32,6 +33,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
   const update = useApp((s) => s.update);
   const browsers = useApp((s) => s.browsers);
   const scanBrowsers = useApp((s) => s.scanBrowsers);
+  const browserLabelId = useId();
   const editing = !!account;
 
   const [provider, setProvider] = useState<ProviderId>(account?.provider ?? defaultProvider);
@@ -95,7 +97,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
   return (
     <form
       className={d.shell}
-      style={providerVars(provider)}
+      style={providerVars(providerById(data.providers, provider))}
       onSubmit={(e) => {
         e.preventDefault();
         if (canSave) void save();
@@ -115,18 +117,18 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
 
       <div className={d.body}>
         <div className={styles.providers} role="radiogroup" aria-label="Provider">
-          {PROVIDER_IDS.map((id) => (
+          {data.providers.map((p) => (
             <button
-              key={id}
+              key={p.id}
               type="button"
               role="radio"
-              aria-checked={provider === id}
+              aria-checked={provider === p.id}
               className={styles.provider}
-              style={providerVars(id)}
-              onClick={() => setProvider(id)}
+              style={providerVars(p)}
+              onClick={() => setProvider(p.id)}
             >
-              <ProviderMark provider={id} size={30} />
-              {data.providers.find((p) => p.id === id)?.name}
+              <ProviderMark provider={p} size={30} />
+              <span className={styles.providerName}>{p.name}</span>
             </button>
           ))}
         </div>
@@ -144,20 +146,21 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
               autoFocus
             />
           </label>
-          <label>
-            <span className="field-label">Browser</span>
-            <Select value={browser} onChange={(e) => setBrowser(e.target.value as BrowserKind)}>
-              {BROWSER_KINDS.map((kind) => {
+          <div>
+            <span id={browserLabelId} className="field-label">
+              Browser
+            </span>
+            <Select
+              labelledBy={browserLabelId}
+              value={browser}
+              onChange={setBrowser}
+              options={BROWSER_KINDS.map((kind) => {
                 const b = browsers.find((x) => x.kind === kind);
                 const suffix = !b ? "" : !b.installed ? " (not found)" : !b.supported ? " (coming soon)" : "";
-                return (
-                  <option key={kind} value={kind}>
-                    {(b?.name ?? kind) + suffix}
-                  </option>
-                );
+                return { value: kind, label: (b?.name ?? kind) + suffix };
               })}
-            </Select>
-          </label>
+            />
+          </div>
         </div>
 
         <fieldset className={styles.fieldset}>

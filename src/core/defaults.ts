@@ -5,6 +5,7 @@ export const DEFAULT_PROVIDERS: Provider[] = [
     id: "claude",
     name: "Claude",
     url: "https://claude.ai/new",
+    color: null,
     cooldownPresets: [
       { kind: "hours", hours: 1 },
       { kind: "hours", hours: 3 },
@@ -16,6 +17,7 @@ export const DEFAULT_PROVIDERS: Provider[] = [
     id: "chatgpt",
     name: "ChatGPT",
     url: "https://chatgpt.com/",
+    color: null,
     cooldownPresets: [
       { kind: "hours", hours: 1 },
       { kind: "hours", hours: 3 },
@@ -26,6 +28,7 @@ export const DEFAULT_PROVIDERS: Provider[] = [
     id: "gemini",
     name: "Gemini",
     url: "https://gemini.google.com/app",
+    color: null,
     cooldownPresets: [
       { kind: "hours", hours: 1 },
       { kind: "hours", hours: 6 },

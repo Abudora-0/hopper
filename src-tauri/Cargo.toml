@@ -27,6 +27,14 @@ futures-util = { version = "0.3.34", default-features = false }
 getrandom = "0.3"
 arboard = { version = "3.7.0", default-features = false }
 
+# Full debug info for every dependency made target/debug grow past 12 GB.
+# Line tables still give readable backtraces for our own code.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 codegen-units = 1
 lto = true

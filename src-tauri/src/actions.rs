@@ -21,6 +21,11 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
         .filter(|u| !u.is_empty())
         .or_else(|| view.provider(&account.provider).map(|p| p.url.clone()))
         .ok_or("This account's provider has no link.")?;
+    // The URL goes on the browser's command line, so anything else could pass as a flag.
+    let lower = url.to_ascii_lowercase();
+    if !lower.starts_with("https://") && !lower.starts_with("http://") {
+        return Err(format!("{url} is not a web address Hopper can open."));
+    }
 
     platform::launch(&account.browser, &account.profile_dir, &url)?;
 

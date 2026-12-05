@@ -142,14 +142,12 @@ export function BriefPanel({ data, onBrief }: { data: HopperData; onBrief(text: 
         </form>
       ) : (
         <div className={styles.projectRow}>
-          <Select aria-label="Project" value={id ?? ""} onChange={(e) => select(e.target.value)}>
-            <option value="">No project</option>
-            {data.workspaces.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </Select>
+          <Select
+            label="Project"
+            value={id ?? ""}
+            onChange={select}
+            options={[{ value: "", label: "No project" }, ...data.workspaces.map((w) => ({ value: w.id, label: w.name }))]}
+          />
           <button type="button" className="btn btn-outline" onClick={() => setNewName("")}>
             <PlusIcon size={18} /> New
           </button>
