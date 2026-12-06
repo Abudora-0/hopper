@@ -286,7 +286,7 @@ pre {
   display: flex;
   align-items: center;
   gap: 32px;
-  padding-block: 20px;
+  padding-block: 28px;
 }
 
 .brand {
@@ -318,35 +318,44 @@ pre {
 
 /* Hero */
 
+/* Headline across the top, then the pitch and the buttons side by side. */
 .hero {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  align-items: end;
-  gap: 24px 56px;
-  padding-block: 56px 48px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 56px 72px;
+  padding-block: 72px 88px;
 }
 
 .hero h1 {
-  font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+  grid-column: 1 / -1;
+  max-width: 9.6em;
+  font-size: clamp(2.5rem, 7.2vw, 5.6rem);
   font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1.04;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
 }
 
-.hero-side {
-  display: grid;
-  gap: 22px;
+.lede {
   color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.hero-cta {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  color: var(--ink);
+  gap: 14px;
 }
 
 .fine {
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
@@ -953,6 +962,11 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .hero {
+    gap: 28px;
+    padding-block: 48px 56px;
+  }
+
   .feature-flip .shot {
     order: 0;
   }
@@ -991,7 +1005,17 @@ kbd {
 
 @media (max-width: 560px) {
   .hero {
-    padding-block: 32px;
+    gap: 24px;
+    padding-block: 36px 40px;
+  }
+
+  .lede {
+    font-size: 1.08rem;
+  }
+
+  .hero-cta,
+  .actions {
+    width: 100%;
   }
 
   .actions .btn {
