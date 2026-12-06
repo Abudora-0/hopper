@@ -42,8 +42,7 @@
         <h1>When one account hits its limit, hop to the next.</h1>
         <p class="lede">
           Hopper is a small Windows app for people with more than one Claude, ChatGPT or Gemini account. It remembers
-          which ones are resting, counts down until they're back, and opens the next ready one in its own browser
-          profile.
+          which ones are resting, counts down until they're back, and opens the next ready one, already signed in.
         </p>
         <div class="hero-cta">
           <div class="actions">
@@ -84,7 +83,7 @@
           </div>
         </div>
         <p class="demo-note">
-          Sample accounts, so press anything. In the app, Hop opens that account's site in its browser profile.
+          Sample accounts, so press anything. In the app, Hop opens that account's site, already signed in.
           <button type="button" class="text-btn" id="reset">Reset the sample</button>
         </p>
         <noscript><p class="demo-note">Turn on JavaScript to try the sample.</p></noscript>
@@ -175,8 +174,11 @@
               <dd>Add any assistant that has a web address and give it a color. Claude, ChatGPT and Gemini are built in.</dd>
             </div>
             <div>
-              <dt>A profile for every account</dt>
-              <dd>Hopper finds your Brave, Edge, Chrome and Firefox profiles, or makes an empty one for a new account.</dd>
+              <dt>A private space for every account</dt>
+              <dd>
+                Each account gets its own browser space, so you never log out and back in, and your browser's profile list
+                stays as it was. Your own Brave, Edge, Chrome and Firefox profiles work too.
+              </dd>
             </div>
             <div>
               <dt>Tags</dt>
@@ -203,11 +205,11 @@
         <ol>
           <li>
             <h3>Add an account</h3>
-            <p>Pick the provider, the browser and a browser profile. Each account needs its own.</p>
+            <p>Pick the provider and the browser. Hopper gives the account its own private space.</p>
           </li>
           <li>
             <h3>Sign in once</h3>
-            <p>If the profile is new, Hopper opens the provider in it and you sign in there as usual.</p>
+            <p>Hopper opens the sign-in page in the new space. Sign in as usual, and it stays signed in.</p>
           </li>
           <li>
             <h3>Mark limits as they happen</h3>
@@ -224,8 +226,8 @@
         <h2>Hopper never sees your passwords or cookies.</h2>
         <div>
           <p>
-            You sign in inside your own browser, in a profile that belongs to that account. Hopper only asks the browser
-            to open that profile. It doesn't read, store or automate logins, and it never reads your chats. Handoff is
+            You sign in inside your own browser, in a space or profile that belongs to that account. Hopper only asks the
+            browser to open it. It doesn't read, store or automate logins, and it never reads your chats. Handoff is
             copy and paste that you control.
           </p>
           <p>
@@ -281,11 +283,11 @@
           <article class="release">
             <div class="release-main">
               <h3>Hopper 0.1.0</h3>
-              <p class="release-date">First release, <time datetime="2026-12-05">5 December 2026</time></p>
+              <p class="release-date">Updated <time datetime="2026-12-06">6 December 2026</time></p>
               <ul>
                 <li>Account tracking with cooldown countdowns, tray switcher and global shortcuts</li>
                 <li>Handoff packs, project briefs and the clipboard shortcut</li>
-                <li>Custom providers and a separate browser profile for each account</li>
+                <li>Custom providers, and a private browser space for each account that stays signed in</li>
                 <li>Browser view that can be installed as a PWA</li>
               </ul>
               <a href="https://github.com/Abudora-0/hopper/releases/tag/v0.1.0">Release on GitHub</a>
@@ -302,7 +304,7 @@
               </p>
               <div class="hash">
                 <span>SHA-256</span>
-                <code id="sha">6bacd0b3bd19913238cd848150b630f40bd2bbe56737a0bbcc290d8413ef8efb</code>
+                <code id="sha">95126148406fa6bda1461e5626965df39c0e6f0f9b061266cb1ce339bc485ab0</code>
                 <button type="button" class="btn btn-ghost" id="copy-sha">Copy checksum</button>
               </div>
             </div>
