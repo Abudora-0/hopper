@@ -100,9 +100,38 @@ pub fn profile_args(root: Option<&Path>, dir: &str) -> Result<Vec<OsString>, Str
     })
 }
 
+/// A link for the "Open external links in a container" add-on, which opens
+/// `url` in the named container, making it on first use.
+pub fn container_link(name: &str, url: &str) -> Result<String, String> {
+    if name.chars().count() > 40 || name.chars().any(char::is_control) {
+        return Err("That container name is not valid.".into());
+    }
+    Ok(format!("ext+container:name={}&url={}", encode(name), encode(url)))
+}
+
+/// Percent-encodes everything but unreserved characters, for a query value.
+fn encode(text: &str) -> String {
+    text.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn builds_container_links() {
+        assert_eq!(
+            container_link("Study & Work", "https://claude.ai/new?a=1").unwrap(),
+            "ext+container:name=Study%20%26%20Work&url=https%3A%2F%2Fclaude.ai%2Fnew%3Fa%3D1"
+        );
+        assert!(container_link("bad
+name", "https://claude.ai/").is_err());
+    }
 
     #[test]
     fn reads_ini_and_unlisted_folders() {

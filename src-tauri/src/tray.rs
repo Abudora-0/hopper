@@ -6,8 +6,7 @@ use std::time::{Duration, Instant};
 
 use tauri::menu::MenuBuilder;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
-use tauri_plugin_positioner::{Position, WindowExt};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 use crate::store::{Store, now_ms};
 use crate::{actions, hop};
@@ -42,7 +41,6 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
-            tauri_plugin_positioner::on_tray_event(tray.app_handle(), &event);
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
                 toggle_switcher(tray.app_handle());
             }
@@ -122,9 +120,7 @@ pub fn toggle_switcher(app: &AppHandle) {
             return;
         }
     };
-    if window.move_window_constrained(Position::TrayBottomCenter).is_err() {
-        let _ = window.move_window(Position::BottomRight);
-    }
+    place_switcher(&window);
     let _ = window.show();
     let _ = window.set_focus();
 
@@ -146,6 +142,17 @@ pub fn toggle_switcher(app: &AppHandle) {
             });
         }
     });
+}
+
+/// Bottom right of the primary screen's work area, so it sits above the
+/// taskbar like other tray flyouts.
+fn place_switcher(window: &WebviewWindow) {
+    let (Ok(Some(monitor)), Ok(size)) = (window.primary_monitor(), window.outer_size()) else { return };
+    let area = monitor.work_area();
+    let margin = (12.0 * monitor.scale_factor()).round() as i32;
+    let x = area.position.x + area.size.width as i32 - size.width as i32 - margin;
+    let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
+    let _ = window.set_position(PhysicalPosition::new(x, y));
 }
 
 pub fn refresh_tooltip(app: &AppHandle) {

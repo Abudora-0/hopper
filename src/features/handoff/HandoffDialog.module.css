@@ -14,6 +14,7 @@
   min-height: 0;
   padding: 28px 32px 8px;
   overflow-y: auto;
+  overscroll-behavior: none;
 }
 
 @media (max-width: 1080px) {
@@ -130,17 +131,17 @@
 
 .routes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
 }
 
 .route {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-height: 76px;
-  padding: 12px 34px 12px 12px;
+  padding: 14px 16px;
   border: 2px solid var(--border);
   border-radius: 20px;
   background: #fff;
@@ -162,12 +163,15 @@
 .routeText {
   display: grid;
   gap: 2px;
+  min-width: 0;
 }
 
 .routeLabel {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .routeProvider {
@@ -176,11 +180,19 @@
   font-weight: 600;
 }
 
+/* A badge on the corner, so it never sits on the label. */
 .routeCheck {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  color: var(--p-deep);
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--p-deep);
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff;
 }
 
 .side {

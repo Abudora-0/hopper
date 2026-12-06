@@ -59,6 +59,12 @@ Hopper runs in the tray. Closing the window leaves it running, and you quit it f
 3. When the provider says you've hit your limit, press **Limit hit** and choose when it resets.
 4. Press **Hop**, or the global shortcut, to open the next ready account.
 
+### Several accounts in one profile
+
+- **Gemini**: Google lets one profile hold several Google accounts. Sign in to each of them once in the same profile, then give each Hopper account its place in Google's account list (1st, 2nd, and so on). Hopper opens `gemini.google.com/u/N/app` for it.
+- **Firefox**: install the free [Open external links in a container](https://addons.mozilla.org/firefox/addon/open-url-in-container/) add-on, then give each account a container name. Hopper opens the account in that container, which keeps its own login, so one Firefox profile can hold many accounts.
+- **Claude and ChatGPT in Chromium browsers** need one profile per account. Hopper makes the profile for you when you pick **New profile for this account**.
+
 ### Handoff
 
 Open **Handoff** from the left bar or the tray switcher.

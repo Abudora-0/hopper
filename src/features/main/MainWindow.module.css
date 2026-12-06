@@ -11,11 +11,18 @@
   min-width: 0;
   padding: 56px 56px 20px 60px;
   overflow-y: auto;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
   background:
     radial-gradient(900px 520px at 100% 0%, color-mix(in srgb, var(--p-b) 55%, transparent), transparent 70%),
     radial-gradient(900px 600px at 100% 100%, color-mix(in srgb, var(--p-a) 28%, transparent), transparent 70%),
     var(--p-soft);
   transition: background-color 300ms var(--ease);
+}
+
+/* The wheel over a dialog's backdrop would otherwise scroll the page behind it. */
+:global(html:has(dialog[open])) .stage {
+  overflow-y: hidden;
 }
 
 .header {

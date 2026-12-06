@@ -113,6 +113,10 @@ pub struct AccountView {
     pub reset_at: Option<i64>,
     pub last_used_at: Option<i64>,
     pub url_override: Option<String>,
+    /// Gemini: which Google account in the profile, 0 for the first.
+    pub google_account: Option<u32>,
+    /// Firefox: container to open in, empty for none.
+    pub container: String,
     pub created_at: i64,
 }
 

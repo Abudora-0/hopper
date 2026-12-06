@@ -87,6 +87,13 @@ button {
   scrollbar-color: var(--p-track) transparent;
 }
 
+/* No elastic bounce. Each scroll area also sets overscroll-behavior, so
+   reaching its end never moves the page or the window behind it. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

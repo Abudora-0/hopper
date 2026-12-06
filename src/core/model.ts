@@ -39,6 +39,10 @@ export const accountSchema = z.object({
   lastUsedAt: z.number().nullable().default(null),
   /** Optional URL instead of the provider default, e.g. Gemini with ?authuser=1. */
   urlOverride: z.string().nullable().default(null),
+  /** Gemini: which Google account in the profile, 0 for the first. Opens gemini.google.com/u/N/app. */
+  googleAccount: z.number().int().min(0).max(9).nullable().default(null),
+  /** Firefox: a container name, opened through the "Open external links in a container" add-on. */
+  container: z.string().max(40).default(""),
   createdAt: z.number(),
 });
 

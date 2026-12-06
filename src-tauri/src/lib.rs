@@ -21,7 +21,6 @@ pub fn run() {
         // Must be first: a second launch just focuses the running Hopper.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main(app, None)))
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_FLAG])))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()

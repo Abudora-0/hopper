@@ -193,6 +193,7 @@
   left: 0;
   max-height: 280px;
   overflow-y: auto;
+  overscroll-behavior: none;
 }
 
 .inlineField {

@@ -26,6 +26,8 @@ function seed(): HopperData {
     cooldownStartedAt: null,
     lastUsedAt: null,
     urlOverride: null,
+    googleAccount: null,
+    container: "",
     createdAt: now,
     ...extra,
   });

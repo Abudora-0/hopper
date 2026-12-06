@@ -20,6 +20,8 @@ const account = (id: string, provider: string): Account => ({
   cooldownStartedAt: null,
   lastUsedAt: null,
   urlOverride: null,
+  googleAccount: null,
+  container: "",
   createdAt: 0,
 });
 

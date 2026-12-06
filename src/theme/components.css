@@ -236,6 +236,7 @@
   margin: 0;
   padding: 6px;
   overflow-y: auto;
+  overscroll-behavior: none;
   border-radius: var(--radius-md);
   background: #fff;
   box-shadow: 0 12px 40px rgb(26 20 36 / 0.2);
@@ -349,6 +350,7 @@ input[type="radio"] {
   box-shadow: 0 30px 80px rgb(26 20 36 / 0.3);
   max-height: calc(100vh - 48px);
   overflow: auto;
+  overscroll-behavior: none;
 }
 
 .dialog::backdrop {

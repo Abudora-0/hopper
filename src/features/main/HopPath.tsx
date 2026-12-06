@@ -160,6 +160,10 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
                 <span className={styles.where}>
                   {BROWSER_NAMES[account.browser]} · {account.profileName || account.profileDir}
                 </span>
+                {account.googleAccount != null && (
+                  <span className={styles.where}>Google account {account.googleAccount + 1}</span>
+                )}
+                {account.container && <span className={styles.where}>{account.container} container</span>}
               </div>
             </li>
           );

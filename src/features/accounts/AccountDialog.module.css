@@ -174,3 +174,32 @@
   font-size: 15px;
   font-weight: 600;
 }
+
+/* Gemini's Google account number or a Firefox container: what keeps
+   accounts that share a profile apart. */
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--p-soft) 60%, #fff);
+}
+
+.slotText {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.slotLabel {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.slotSelect {
+  flex: 0 0 170px;
+  width: 170px;
+}

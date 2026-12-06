@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
-use crate::store::{Store, now_ms};
+use crate::store::{AccountView, Store, now_ms};
 use crate::{hop, platform, scheduler, settings, tray};
 
 pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
@@ -19,6 +19,7 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
         .url_override
         .clone()
         .filter(|u| !u.is_empty())
+        .or_else(|| gemini_url(account))
         .or_else(|| view.provider(&account.provider).map(|p| p.url.clone()))
         .ok_or("This account's provider has no link.")?;
     // The URL goes on the browser's command line, so anything else could pass as a flag.
@@ -27,7 +28,7 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
         return Err(format!("{url} is not a web address Hopper can open."));
     }
 
-    platform::launch(&account.browser, &account.profile_dir, &url)?;
+    platform::launch(&account.browser, &account.profile_dir, &url, &account.container)?;
 
     let now = now_ms();
     let provider = account.provider.clone();
@@ -43,6 +44,13 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
     })?;
     data_changed(app, revision);
     Ok(())
+}
+
+/// Google keeps several accounts signed in to one profile and numbers them,
+/// so each Gemini account can share a profile and open its own number.
+fn gemini_url(account: &AccountView) -> Option<String> {
+    let n = account.google_account.filter(|_| account.provider == "gemini")?;
+    Some(format!("https://gemini.google.com/u/{n}/app"))
 }
 
 /// Opens the next Ready account for the provider last used in the UI.

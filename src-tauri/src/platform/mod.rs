@@ -94,13 +94,18 @@ pub fn detect_browsers() -> Vec<BrowserInfo> {
     list
 }
 
-pub fn launch(kind: &str, profile_dir: &str, url: &str) -> Result<(), String> {
+/// `container` only applies to Firefox; empty opens the link without one.
+pub fn launch(kind: &str, profile_dir: &str, url: &str, container: &str) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err("Only https links can be opened.".into());
     }
+    let mut target = OsString::from(url);
     let (install, name, mut args) = if kind == "firefox" {
         let install = find_install(&firefox::EXE, &firefox::DATA_DIR).ok_or("Firefox is not installed.")?;
         let args = firefox::profile_args(install.data_dir.as_deref(), profile_dir)?;
+        if !container.trim().is_empty() {
+            target = firefox::container_link(container.trim(), url)?.into();
+        }
         (install, "Firefox", args)
     } else {
         let browser = chromium::BROWSERS
@@ -114,7 +119,7 @@ pub fn launch(kind: &str, profile_dir: &str, url: &str) -> Result<(), String> {
             .ok_or_else(|| format!("{} is not installed.", browser.name))?;
         (install, browser.name, vec![OsString::from(format!("--profile-directory={profile_dir}"))])
     };
-    args.push(url.into());
+    args.push(target);
     spawn(Command::new(&install.exe).args(args)).map_err(|e| format!("Could not start {name}: {e}"))
 }
 

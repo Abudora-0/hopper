@@ -177,7 +177,11 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
                         <span className={styles.routeLabel}>{r.label}</span>
                         <span className={styles.routeProvider}>{to.name}</span>
                       </span>
-                      {selected && <CheckIcon size={20} className={styles.routeCheck} />}
+                      {selected && (
+                        <span className={styles.routeCheck}>
+                          <CheckIcon size={16} />
+                        </span>
+                      )}
                     </button>
                   );
                 })}

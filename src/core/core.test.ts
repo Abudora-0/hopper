@@ -30,6 +30,8 @@ function account(id: string, extra: Partial<Account> = {}): Account {
     cooldownStartedAt: null,
     lastUsedAt: null,
     urlOverride: null,
+    googleAccount: null,
+    container: "",
     createdAt: 0,
     ...extra,
   };
