@@ -124,6 +124,10 @@
   cursor: pointer;
 }
 
+.profile input {
+  flex: none;
+}
+
 .profile:hover {
   border-color: color-mix(in srgb, var(--p-track) 40%, var(--p-deep));
 }
@@ -145,6 +149,27 @@
   gap: 6px;
   font-size: 17px;
   font-weight: 700;
+}
+
+.recommended {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--p-deep);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.or {
+  margin-top: 6px;
+  color: var(--p-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .profileHint {

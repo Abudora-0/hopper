@@ -32,6 +32,7 @@ function account(id: string, extra: Partial<Account> = {}): Account {
     urlOverride: null,
     googleAccount: null,
     container: "",
+  space: false,
     createdAt: 0,
     ...extra,
   };

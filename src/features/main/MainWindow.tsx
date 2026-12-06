@@ -171,7 +171,7 @@ export function MainWindow({ data }: { data: HopperData }) {
           onLimitHit={() => limitTarget && setPanel({ kind: "limit", id: limitTarget.id })}
           onAdd={() => setPanel({ kind: "add" })}
         />
-        <p className={styles.privacy}>Logins stay inside your browser profiles. Hopper never sees passwords or cookies.</p>
+        <p className={styles.privacy}>Logins stay inside your browser. Hopper never sees passwords or cookies.</p>
       </main>
 
       <SettingsDialog open={panel?.kind === "settings"} data={data} onClose={() => setPanel(null)} />
@@ -195,7 +195,11 @@ export function MainWindow({ data }: { data: HopperData }) {
       <ConfirmDialog
         open={panel?.kind === "delete" && !!panelAccount}
         title={`Delete ${panelAccount?.label ?? "account"}?`}
-        body="Hopper forgets this account. The browser profile and its logins are not touched."
+        body={
+          panelAccount?.space
+            ? "Hopper forgets this account and deletes its private space, including the login saved there."
+            : "Hopper forgets this account. The browser profile and its logins are not touched."
+        }
         confirmLabel="Delete account"
         onCancel={() => setPanel(null)}
         onConfirm={() => {

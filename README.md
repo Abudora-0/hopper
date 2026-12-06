@@ -24,7 +24,7 @@ When one AI account hits its limit, hop to the next one.
 
 ## What it does
 
-Hopper is for the moment a chat stops with "you've reached your limit" while another of your accounts sits unused in a different browser profile. It keeps a list of your Claude, ChatGPT and Gemini accounts. When one runs out, you mark it as resting, and Hopper opens the next ready account in its own profile. A desktop notification tells you when the resting one is back.
+Hopper is for the moment a chat stops with "you've reached your limit" while another of your accounts sits unused in a different browser profile. It keeps a list of your Claude, ChatGPT and Gemini accounts. When one runs out, you mark it as resting, and Hopper opens the next ready account, already signed in. A desktop notification tells you when the resting one is back.
 
 It can also help you move a piece of work from one assistant to another, using handoff packs, project briefs and a clipboard shortcut.
 
@@ -32,7 +32,8 @@ It can also help you move a piece of work from one assistant to another, using h
 
 - A countdown on every resting account, saved as a clock time so it survives restarts
 - A tray switcher and three global shortcuts you can change
-- Brave, Edge, Chrome and Firefox profiles are detected, and Hopper can make a new empty one
+- Each account can get its own private browser space, so you never log out and back in, and your browser's profile list stays clean
+- Brave, Edge, Chrome and Firefox profiles are detected too, if you'd rather use your own
 - Tags such as Study, Work and Personal, with filtering
 - Your own providers, for any assistant that has a web address
 - Handoff packs with routes, so long material can go to one assistant and code to another
@@ -42,7 +43,7 @@ It can also help you move a piece of work from one assistant to another, using h
 
 ## Privacy
 
-Hopper never reads, stores or automates passwords, cookies or tokens. You sign in once inside each browser profile, and the login stays there. Your data is one JSON file plus a folder of markdown briefs on your own computer.
+Hopper never reads, stores or automates passwords, cookies or tokens. You sign in once in each account's private space or browser profile, and the login stays there. Your data is one JSON file plus a folder of markdown briefs on your own computer.
 
 ## Install
 
@@ -54,16 +55,21 @@ Hopper runs in the tray. Closing the window leaves it running, and you quit it f
 
 ## Using it
 
-1. Add an account. Pick the provider and the browser, then a browser profile. Every account needs its own, because a profile holds one login per site. Use a profile you're already signed in to, or choose **New profile for this account** and sign in once in the empty profile Hopper opens.
-2. Click an account's stone to open the provider in that profile.
+1. Add an account. Pick the provider and the browser, and keep **Private space for this account** selected. Hopper opens the sign-in page in a fresh space; sign in once and the space stays signed in.
+2. Click an account's stone to open it, already signed in. Several accounts can be open at the same time.
 3. When the provider says you've hit your limit, press **Limit hit** and choose when it resets.
 4. Press **Hop**, or the global shortcut, to open the next ready account.
 
-### Several accounts in one profile
+### Private spaces
+
+A private space is a separate browser data folder Hopper keeps for one account, in `%LOCALAPPDATA%\app.hopper.desktop\spaces`. It opens as its own browser window, without your usual extensions and bookmarks, and never shows up in the browser's profile list. Deleting the account in Hopper deletes its space. Switching the account to another browser starts a new space, so you sign in again.
+
+### Using your own browser profiles
+
+You can pick one of your own profiles instead. A profile holds one login per site, so each account needs its own, with two exceptions:
 
 - **Gemini**: Google lets one profile hold several Google accounts. Sign in to each of them once in the same profile, then give each Hopper account its place in Google's account list (1st, 2nd, and so on). Hopper opens `gemini.google.com/u/N/app` for it.
 - **Firefox**: install the free [Open external links in a container](https://addons.mozilla.org/firefox/addon/open-url-in-container/) add-on, then give each account a container name. Hopper opens the account in that container, which keeps its own login, so one Firefox profile can hold many accounts.
-- **Claude and ChatGPT in Chromium browsers** need one profile per account. Hopper makes the profile for you when you pick **New profile for this account**.
 
 ### Handoff
 

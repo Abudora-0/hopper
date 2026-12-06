@@ -44,10 +44,12 @@
   font-size: 20px;
 }
 
+/* One text run, so the button's gap only sits between text, arrow and key. */
 .target {
-  max-width: 220px;
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .secondary {

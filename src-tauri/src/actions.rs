@@ -8,6 +8,8 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
+use crate::platform::Place;
+use crate::spaces::Spaces;
 use crate::store::{AccountView, Store, now_ms};
 use crate::{hop, platform, scheduler, settings, tray};
 
@@ -28,7 +30,9 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
         return Err(format!("{url} is not a web address Hopper can open."));
     }
 
-    platform::launch(&account.browser, &account.profile_dir, &url, &account.container)?;
+    let space = if account.space { Some(app.state::<Spaces>().path(account)?) } else { None };
+    let place = space.as_deref().map_or(Place::Profile(&account.profile_dir), Place::Space);
+    platform::launch(&account.browser, place, &url, &account.container)?;
 
     let now = now_ms();
     let provider = account.provider.clone();
@@ -116,6 +120,16 @@ pub fn notify(app: &AppHandle, title: &str, body: &str) {
 }
 
 /// Everything that follows a change to hopper.json, whoever made it.
+/// Saves the UI's data and removes the private spaces it no longer uses.
+pub fn save_data(app: &AppHandle, data: Value, base_revision: u64) -> Result<u64, String> {
+    let store = app.state::<Store>();
+    let before = store.view();
+    let revision = store.save(data, base_revision)?;
+    app.state::<Spaces>().prune(&before, &store.view());
+    data_changed(app, revision);
+    Ok(revision)
+}
+
 pub fn data_changed(app: &AppHandle, revision: u64) {
     let _ = app.emit("data-changed", revision);
     scheduler::nudge(app);

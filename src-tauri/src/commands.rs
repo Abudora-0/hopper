@@ -13,20 +13,13 @@ pub fn get_data(store: State<Store>) -> Snapshot {
 }
 
 #[tauri::command]
-pub fn save_data(app: AppHandle, store: State<Store>, data: Value, base_revision: u64) -> Result<u64, String> {
-    let revision = store.save(data, base_revision)?;
-    actions::data_changed(&app, revision);
-    Ok(revision)
+pub fn save_data(app: AppHandle, data: Value, base_revision: u64) -> Result<u64, String> {
+    actions::save_data(&app, data, base_revision)
 }
 
 #[tauri::command]
 pub async fn detect_browsers() -> Vec<platform::BrowserInfo> {
     platform::detect_browsers()
-}
-
-#[tauri::command]
-pub async fn new_profile(browser: String) -> Result<platform::Profile, String> {
-    platform::new_profile(&browser)
 }
 
 #[tauri::command]

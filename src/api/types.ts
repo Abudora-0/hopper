@@ -44,8 +44,6 @@ export interface HopperApi {
   /** Rejects with "conflict" when baseRevision is stale. */
   saveData(data: unknown, baseRevision: number): Promise<number>;
   detectBrowsers(): Promise<BrowserInfo[]>;
-  /** Makes an empty browser profile for one account. */
-  newProfile(browser: BrowserKind): Promise<BrowserProfile>;
   openAccount(id: string): Promise<void>;
   showMain(panel?: string): Promise<void>;
   closeWindow(): Promise<void>;

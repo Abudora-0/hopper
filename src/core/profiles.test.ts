@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Account } from "./model";
-import { loginSlot, nextGoogleAccount, profileUsers } from "./profiles";
+import { loginSlot, nextGoogleAccount, placeText, profileUsers } from "./profiles";
 
 const account = (id: string, over: Partial<Account> = {}): Account => ({
   id,
@@ -18,6 +18,7 @@ const account = (id: string, over: Partial<Account> = {}): Account => ({
   urlOverride: null,
   googleAccount: null,
   container: "",
+  space: false,
   createdAt: 0,
   ...over,
 });
@@ -39,6 +40,14 @@ describe("login slots", () => {
     const study = account("a", { browser: "firefox", container: "Study" });
     expect(loginSlot(study)).toBe(loginSlot(account("b", { browser: "firefox", container: " study " })));
     expect(loginSlot(study)).not.toBe(loginSlot(account("c", { browser: "firefox", container: "Work" })));
+  });
+});
+
+describe("place text", () => {
+  it("names the private space or the profile", () => {
+    expect(placeText(account("a", { space: true, profileDir: "" }))).toBe("Brave · Private space");
+    expect(placeText(account("b", { profileDir: "Profile 2", profileName: "Work" }))).toBe("Brave · Work");
+    expect(placeText(account("c", { browser: "edge", profileDir: "Profile 3" }))).toBe("Edge · Profile 3");
   });
 });
 

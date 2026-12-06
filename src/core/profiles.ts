@@ -1,4 +1,4 @@
-import type { Account, BrowserKind, ProviderId } from "./model";
+import { BROWSER_NAMES, type Account, type BrowserKind, type ProviderId } from "./model";
 
 type Login = Pick<Account, "provider" | "browser" | "googleAccount" | "container">;
 
@@ -11,6 +11,11 @@ export function loginSlot(a: Login): string {
   if (a.provider === "gemini") return `google:${a.googleAccount ?? 0}`;
   if (a.browser === "firefox") return `container:${a.container.trim().toLowerCase()}`;
   return "";
+}
+
+/** "Brave · Private space", "Edge · Work". */
+export function placeText(a: Pick<Account, "browser" | "space" | "profileDir" | "profileName">): string {
+  return `${BROWSER_NAMES[a.browser]} · ${a.space ? "Private space" : a.profileName || a.profileDir}`;
 }
 
 /** Other accounts of the same provider that open in this browser profile. */

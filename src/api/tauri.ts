@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { BrowserInfo, BrowserProfile, BrowserViewStatus, HopperApi, ShortcutError, Snapshot } from "./types";
+import type { BrowserInfo, BrowserViewStatus, HopperApi, ShortcutError, Snapshot } from "./types";
 
 declare global {
   interface Window {
@@ -17,7 +17,6 @@ export function createTauriApi(): HopperApi {
     getData: () => invoke<Snapshot>("get_data"),
     saveData: (data, baseRevision) => invoke<number>("save_data", { data, baseRevision }),
     detectBrowsers: () => invoke<BrowserInfo[]>("detect_browsers"),
-    newProfile: (browser) => invoke<BrowserProfile>("new_profile", { browser }),
     openAccount: (id) => invoke("open_account", { id }),
     showMain: (panel) => invoke("show_main", { panel: panel ?? null }),
     closeWindow: () => win.close(),

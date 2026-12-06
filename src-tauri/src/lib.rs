@@ -6,6 +6,7 @@ mod platform;
 mod scheduler;
 mod server;
 mod settings;
+mod spaces;
 mod store;
 mod tray;
 
@@ -35,6 +36,9 @@ pub fn run() {
             app.manage(server::BrowserView::new(handle, dir.clone()));
             app.manage(briefs::Briefs::new(&dir));
             app.manage(store::Store::open(dir));
+            let spaces = spaces::Spaces::new(app.path().app_local_data_dir()?.join("spaces"));
+            spaces.sweep();
+            app.manage(spaces);
             tray::create(handle)?;
             settings::apply(handle);
             scheduler::start(handle);
@@ -48,7 +52,6 @@ pub fn run() {
             commands::get_data,
             commands::save_data,
             commands::detect_browsers,
-            commands::new_profile,
             commands::open_account,
             commands::show_main,
             commands::quit_app,

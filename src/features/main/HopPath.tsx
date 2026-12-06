@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { BROWSER_NAMES, type Account } from "../../core/model";
+import type { Account } from "../../core/model";
+import { placeText } from "../../core/profiles";
 import { MoreIcon, PlusIcon } from "../../components/icons";
 import { StoneFace, stoneStatusText } from "../../components/Stone";
 import styles from "./HopPath.module.css";
@@ -82,7 +83,7 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
           <PlusIcon size={34} />
           <span>Add your first {providerName} account</span>
         </button>
-        <p className={styles.emptyHint}>Each account lives in its own browser profile. Hopper opens the right one for you.</p>
+        <p className={styles.emptyHint}>Each account keeps its own login. Hopper opens it already signed in.</p>
       </div>
     );
   }
@@ -157,9 +158,7 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
                 </div>
                 {account.email && <span className={styles.email}>{account.email}</span>}
                 {account.tag && <span className="tag-pill">{account.tag}</span>}
-                <span className={styles.where}>
-                  {BROWSER_NAMES[account.browser]} · {account.profileName || account.profileDir}
-                </span>
+                <span className={styles.where}>{placeText(account)}</span>
                 {account.googleAccount != null && (
                   <span className={styles.where}>Google account {account.googleAccount + 1}</span>
                 )}

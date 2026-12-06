@@ -28,7 +28,10 @@ export const accountSchema = z.object({
   email: z.string().max(120).default(""),
   tag: z.string().max(30),
   browser: browserKindSchema,
-  profileDir: z.string().min(1),
+  /** Opens in a private space Hopper keeps for this account, instead of a browser profile. */
+  space: z.boolean().default(false),
+  /** The user's browser profile. Empty for accounts in a private space. */
+  profileDir: z.string(),
   /** Display name of the profile at the time it was picked. */
   profileName: z.string().default(""),
   notes: z.string().default(""),

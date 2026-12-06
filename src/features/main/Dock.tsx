@@ -48,7 +48,7 @@ export function Dock(p: Props) {
       <button type="button" className={`btn btn-primary ${styles.hop}`} onClick={p.onHop} disabled={!p.next}>
         {p.next ? (
           <>
-            Hop to <span className={styles.target}>{p.next.label}</span>
+            <span className={styles.target}>Hop to {p.next.label}</span>
             <ArrowRightIcon />
           </>
         ) : (

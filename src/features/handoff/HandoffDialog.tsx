@@ -3,7 +3,8 @@ import { api } from "../../api";
 import { formatClock } from "../../core/cooldown";
 import { buildPack, currentRoute, sourceName, SUMMARY_REQUEST } from "../../core/handoff";
 import { accountsFor, nextReset, pickNext } from "../../core/hop";
-import { BROWSER_NAMES, OTHER_SOURCE, type HopperData, type UiState } from "../../core/model";
+import { OTHER_SOURCE, type HopperData, type UiState } from "../../core/model";
+import { placeText } from "../../core/profiles";
 import { providerById } from "../../core/providers";
 import { Dialog } from "../../components/controls";
 import { CheckIcon, CloseIcon, CopyIcon } from "../../components/icons";
@@ -92,7 +93,7 @@ function HandoffBody({ data, titleId, onClose }: { data: HopperData; titleId: st
   else if (!next) {
     status = `No ${target.name} account is ready.`;
     if (backAt) status += ` The next one is back at ${formatClock(backAt, now)}.`;
-  } else status = `Opens ${next.label} in ${BROWSER_NAMES[next.browser]}, ${next.profileName || next.profileDir}`;
+  } else status = `Opens ${next.label} in ${placeText(next).replace(" · ", ", ")}`;
 
   return (
     <div className={styles.shell}>

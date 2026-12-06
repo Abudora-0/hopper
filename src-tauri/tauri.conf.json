@@ -21,11 +21,13 @@
     "publisher": "Hopper",
     "category": "Productivity",
     "shortDescription": "Switch between AI accounts when one hits its limit",
-    "longDescription": "Hopper keeps track of your Claude, ChatGPT and Gemini accounts, remembers which ones are resting after a usage limit, and opens the next ready one in its own browser profile. It never sees your passwords or cookies.",
+    "longDescription": "Hopper keeps track of your Claude, ChatGPT and Gemini accounts, remembers which ones are resting after a usage limit, and opens the next ready one, already signed in, in its own private browser space. It never sees your passwords or cookies.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "icons/installer-sidebar.bmp",
+        "headerImage": "icons/installer-header.bmp"
       }
     },
     "icon": [

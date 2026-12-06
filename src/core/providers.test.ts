@@ -22,6 +22,7 @@ const account = (id: string, provider: string): Account => ({
   urlOverride: null,
   googleAccount: null,
   container: "",
+  space: false,
   createdAt: 0,
 });
 

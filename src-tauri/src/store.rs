@@ -117,6 +117,8 @@ pub struct AccountView {
     pub google_account: Option<u32>,
     /// Firefox: container to open in, empty for none.
     pub container: String,
+    /// Opens in its own private space instead of `profile_dir`.
+    pub space: bool,
     pub created_at: i64,
 }
 

@@ -1,5 +1,4 @@
 import { useEffect, useId, useState } from "react";
-import { api } from "../../api";
 import { newId, replaceAccount } from "../../core/data";
 import { BROWSER_KINDS, type Account, type BrowserKind, type HopperData, type ProviderId } from "../../core/model";
 import { loginSlot, nextGoogleAccount, profileUsers } from "../../core/profiles";
@@ -45,10 +44,9 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
   const [provider, setProvider] = useState<ProviderId>(account?.provider ?? defaultProvider);
   const [label, setLabel] = useState(account?.label ?? "");
   const [email, setEmail] = useState(account?.email ?? "");
-  // A new, empty browser profile made on save, so this account signs in on its own.
-  const [fresh, setFresh] = useState(false);
+  // A private space keeps this account's login apart from every other one.
+  const [space, setSpace] = useState(account ? account.space : true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [browser, setBrowser] = useState<BrowserKind>(account?.browser ?? data.settings.defaultBrowser);
   const [tag, setTag] = useState(account?.tag ?? data.settings.tags[0] ?? "");
   const [profileDir, setProfileDir] = useState(account?.profileDir ?? "");
@@ -75,31 +73,27 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
   const users = (dir: string) => profileUsers(data.accounts, account?.id, { provider, browser, profileDir: dir });
 
   const pickProfile = (dir: string) => {
-    setFresh(false);
+    setSpace(false);
     setProfileDir(dir);
     if (isGemini && !editing) setGoogleAccount(nextGoogleAccount(users(dir)));
   };
 
+  // Keeps a sensible profile ready in case the user picks one over a space.
   useEffect(() => {
-    if (editing) {
-      if (!profileList.some((p) => p.dir === profileDir)) setProfileDir(profileList[0]?.dir ?? "");
-      return;
-    }
-    // Gemini accounts share one profile: Google numbers the accounts signed in to it.
-    if (isGemini && profileList.length > 0) {
-      pickProfile(profileList[0].dir);
-      return;
-    }
-    // Others start on a profile no account of this provider uses, or on a fresh one.
-    const free = profileList.find((p) => users(p.dir).length === 0);
-    setProfileDir(free?.dir ?? "");
-    setFresh(!free);
+    if (profileList.some((p) => p.dir === profileDir)) return;
+    // Gemini accounts can share one profile, since Google numbers the accounts in it.
+    const first = isGemini ? profileList[0] : (profileList.find((p) => users(p.dir).length === 0) ?? profileList[0]);
+    setProfileDir(first?.dir ?? "");
+    if (isGemini && first && !editing) setGoogleAccount(nextGoogleAccount(users(first.dir)));
   }, [browser, provider, profileList.length]);
 
   const slot = loginSlot({ provider, browser, googleAccount, container });
-  const duplicate = fresh ? undefined : users(profileDir).find((a) => loginSlot(a) === slot);
+  const duplicate = space ? undefined : users(profileDir).find((a) => loginSlot(a) === slot);
   const providerName = data.providers.find((p) => p.id === provider)?.name ?? provider;
-  const canSave = label.trim().length > 0 && (fresh || profileDir !== "") && info?.supported !== false && !saving;
+  const browserName = info?.name ?? "browser";
+  // A space is tied to its browser, so a new one needs a first sign-in.
+  const needsSignIn = space && !(account?.space && account.browser === browser);
+  const canSave = label.trim().length > 0 && (space || profileDir !== "") && info?.supported !== false && !saving;
 
   const commitNewTag = () => {
     const t = newTag?.trim();
@@ -110,18 +104,6 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
 
   const save = async () => {
     setSaving(true);
-    setError(null);
-    let dir = profileDir;
-    let profileName = profileList.find((p) => p.dir === profileDir)?.name ?? "";
-    if (fresh) {
-      try {
-        ({ dir, name: profileName } = await api.newProfile(browser));
-      } catch (e) {
-        setError(String(e));
-        setSaving(false);
-        return;
-      }
-    }
     const id = account?.id ?? newId();
     const fields = {
       provider,
@@ -129,10 +111,11 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
       email: email.trim(),
       browser,
       tag,
-      profileDir: dir,
-      profileName,
-      googleAccount: isGemini ? (fresh ? 0 : googleAccount) : null,
-      container: usesContainer ? container.trim() : "",
+      space,
+      profileDir: space ? "" : profileDir,
+      profileName: space ? "" : (profileList.find((p) => p.dir === profileDir)?.name ?? ""),
+      googleAccount: isGemini && !space ? googleAccount : null,
+      container: usesContainer && !space ? container.trim() : "",
     };
     await update((data) => {
       const withTags = { ...data, settings: { ...data.settings, tags } };
@@ -150,8 +133,8 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
       return { ...withTags, accounts: [...withTags.accounts, created], ui: { ...withTags.ui, lastProvider: provider } };
     });
     onClose();
-    // Opens the sign-in page in the empty profile, ready for this account's login.
-    if (fresh) await openAccount(id);
+    // Opens the new space on the sign-in page, ready for this account's login.
+    if (needsSignIn) await openAccount(id);
   };
 
   return (
@@ -168,7 +151,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
           <h2 id={titleId} className={d.title}>
             {editing ? "Edit account" : "Add account"}
           </h2>
-          <p className={d.subtitle}>Each account lives in its own browser profile</p>
+          <p className={d.subtitle}>Each account keeps its own login, so you never sign out</p>
         </div>
         <button type="button" className={`icon-btn ${d.close}`} onClick={onClose} aria-label="Close">
           <CloseIcon size={26} />
@@ -283,7 +266,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
 
         <fieldset className={styles.fieldset}>
           <legend className={styles.legendRow}>
-            <span className="field-label">Browser profile</span>
+            <span className="field-label">Where it signs in</span>
             {info?.supported !== false && (
               <span className={styles.count}>
                 {profiles.length} detected
@@ -297,29 +280,35 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
             <p className={styles.empty}>{info.name} support arrives in the next update. Pick a Chromium browser for now.</p>
           ) : (
             <div className={styles.profiles} role="radiogroup" aria-label="Browser profile">
-              {!editing && (
-                <label className={styles.profile} data-checked={fresh}>
-                  <input type="radio" name="profile" checked={fresh} onChange={() => setFresh(true)} />
-                  <span className={styles.profileText}>
-                    <span className={styles.profileDir}>
-                      <PlusIcon size={16} /> New profile for this account
-                    </span>
-                    <span className={styles.profileHint}>
-                      Hopper makes an empty {info?.name ?? "browser"} profile and opens {providerName} in it. Sign in
-                      there once{email.trim() ? ` with ${email.trim()}` : ""}.
-                    </span>
+              <label className={styles.profile} data-checked={space}>
+                <input type="radio" name="profile" checked={space} onChange={() => setSpace(true)} />
+                <span className={styles.profileText}>
+                  <span className={styles.profileDir}>
+                    Private space for this account
+                    <span className={styles.recommended}>Recommended</span>
                   </span>
-                </label>
-              )}
+                  <span className={styles.profileHint}>
+                    {needsSignIn
+                      ? `Hopper keeps a separate ${browserName} just for this account, apart from your own profiles. Sign in once${email.trim() ? ` with ${email.trim()}` : ""} and it stays signed in.`
+                      : `Opens in this account's own ${browserName} space, already signed in.`}
+                  </span>
+                  {editing && account?.space && account.browser !== browser && (
+                    <span className={styles.profileHint}>
+                      Switching browsers starts a new space, so you sign in again.
+                    </span>
+                  )}
+                </span>
+              </label>
+              {profileList.length > 0 && <span className={styles.or}>Or use one of your {browserName} profiles</span>}
               {profileList.map((p) => {
                 const others = users(p.dir);
                 return (
-                  <label key={p.dir} className={styles.profile} data-checked={!fresh && profileDir === p.dir}>
+                  <label key={p.dir} className={styles.profile} data-checked={!space && profileDir === p.dir}>
                     <input
                       type="radio"
                       name="profile"
                       value={p.dir}
-                      checked={!fresh && profileDir === p.dir}
+                      checked={!space && profileDir === p.dir}
                       onChange={() => pickProfile(p.dir)}
                     />
                     <span className={styles.profileText}>
@@ -336,7 +325,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
               })}
             </div>
           )}
-          {isGemini && !fresh && (
+          {isGemini && !space && (
             <div className={styles.slot}>
               <div className={styles.slotText}>
                 <span id={googleLabelId} className={styles.slotLabel}>
@@ -356,7 +345,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
               />
             </div>
           )}
-          {usesContainer && (
+          {usesContainer && !space && (
             <label className={styles.slot}>
               <span className={styles.slotText}>
                 <span className={styles.slotLabel}>Container (optional)</span>
@@ -377,17 +366,12 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
           {duplicate && (
             <p className={styles.warn} role="status">
               "{duplicate.label}" already opens this {providerName} login, so both would open the same account. Pick{" "}
-              {isGemini ? "another Google account" : usesContainer ? "another container" : "another profile"}, or a new
-              profile.
+              {isGemini ? "another Google account" : usesContainer ? "another container" : "another profile"}, or a
+              private space.
             </p>
           )}
         </fieldset>
 
-        {error && (
-          <p className={styles.warn} role="alert">
-            {error}
-          </p>
-        )}
         <p className={d.note}>You sign in yourself. Hopper never sees your password or cookies.</p>
       </div>
 
@@ -396,7 +380,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
           Cancel
         </button>
         <button type="submit" className="btn btn-primary" disabled={!canSave}>
-          {saving ? "Setting up..." : editing ? "Save changes" : fresh ? "Add and sign in" : "Add account"}
+          {editing ? "Save changes" : needsSignIn ? "Add and sign in" : "Add account"}
         </button>
       </footer>
     </form>
