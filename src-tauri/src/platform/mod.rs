@@ -122,7 +122,10 @@ pub fn launch(kind: &str, place: Place, url: &str, container: &str) -> Result<()
                 firefox::profile_args(install.data_dir.as_deref(), dir)?
             }
             // Firefox hands the link to the instance already running this profile.
-            Place::Space(dir) => vec!["--profile".into(), dir.into()],
+            Place::Space(dir) => {
+                firefox::prepare_space(dir)?;
+                vec!["--profile".into(), dir.into()]
+            }
         };
         (install, "Firefox", args)
     } else {
@@ -140,9 +143,15 @@ pub fn launch(kind: &str, place: Place, url: &str, container: &str) -> Result<()
                 vec![OsString::from(format!("--profile-directory={dir}"))]
             }
             Place::Space(dir) => {
+                chromium::forget_session(dir);
                 let mut data_dir = OsString::from("--user-data-dir=");
                 data_dir.push(dir);
-                vec![data_dir, "--no-first-run".into(), "--no-default-browser-check".into()]
+                vec![
+                    data_dir,
+                    "--no-first-run".into(),
+                    "--no-default-browser-check".into(),
+                    "--hide-crash-restore-bubble".into(),
+                ]
             }
         };
         (install, browser.name, args)

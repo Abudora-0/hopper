@@ -109,6 +109,18 @@ pub fn container_link(name: &str, url: &str) -> Result<String, String> {
     Ok(format!("ext+container:name={}&url={}", encode(name), encode(url)))
 }
 
+/// Settings for a private space, applied by Firefox on each start: open just
+/// the account's page, never the windows from last time.
+const SPACE_PREFS: &str = r#"user_pref("browser.startup.page", 0);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.aboutwelcome.enabled", false);
+"#;
+
+pub fn prepare_space(profile_dir: &Path) -> Result<(), String> {
+    fs::write(profile_dir.join("user.js"), SPACE_PREFS).map_err(|e| format!("Could not set up the private space: {e}"))
+}
+
 /// Percent-encodes everything but unreserved characters, for a query value.
 fn encode(text: &str) -> String {
     text.bytes()
