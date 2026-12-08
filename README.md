@@ -7,9 +7,9 @@
 When one AI account hits its limit, hop to the next one.
 
 [![Website](https://img.shields.io/badge/website-hopperr.vercel.app-16111F?style=for-the-badge)](https://hopperr.vercel.app)
-[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.1.0_x64-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.2.0_x64-setup.exe)
 
-[![Release](https://img.shields.io/badge/release-v0.1.0-2EE59D)](https://github.com/Abudora-0/hopper/releases)
+[![Release](https://img.shields.io/badge/release-v0.2.0-2EE59D)](https://github.com/Abudora-0/hopper/releases)
 ![Platform](https://img.shields.io/badge/platform-Windows_10_%7C_11-6EA8FF)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-stable-B7410E?logo=rust&logoColor=white)
@@ -31,6 +31,8 @@ It can also help you move a piece of work from one assistant to another, using h
 ## Features
 
 - A countdown on every resting account, saved as a clock time so it survives restarts
+- Private spaces in Brave and Edge notice the limit message on Claude, ChatGPT and Gemini and start the cooldown for you
+- Paste a limit message into **Limit hit** and Hopper reads the reset time from it
 - A tray switcher and three global shortcuts you can change
 - Each account can get its own private browser space, so you never log out and back in, and your browser's profile list stays clean
 - Brave, Edge, Chrome and Firefox profiles are detected too, if you'd rather use your own
@@ -40,10 +42,15 @@ It can also help you move a piece of work from one assistant to another, using h
 - A markdown brief per project that goes at the top of every pack
 - An optional browser view on `127.0.0.1` that installs as a PWA
 - Export and import of your account list
+- Light and dark themes, following Windows by default
+- Updates itself from the website, asking first
+- A short intro on first start
 
 ## Privacy
 
 Hopper never reads, stores or automates passwords, cookies or tokens. You sign in once in each account's private space or browser profile, and the login stays there. Your data is one JSON file plus a folder of markdown briefs on your own computer.
+
+The limit watcher in private spaces runs only on the provider's own site. It looks for the limit message, and the only thing it sends, to Hopper on `127.0.0.1`, is the reset time. Turn it off in **Settings > General**.
 
 ## Install
 
@@ -53,16 +60,20 @@ The installer isn't code signed yet. If Windows SmartScreen stops it, choose **M
 
 Hopper runs in the tray. Closing the window leaves it running, and you quit it from the tray menu.
 
+From 0.2.0 on, Hopper checks [hopperr.vercel.app](https://hopperr.vercel.app) for a new version a little after it starts and offers it in **Settings > About**. Updates are signed, and Hopper installs only ones signed with its own key. Version 0.1.0 can't update itself, so install 0.2.0 over it once.
+
 ## Using it
 
 1. Add an account. Pick the provider and the browser, and keep **Private space for this account** selected. Hopper opens the sign-in page in a fresh space; sign in once and the space stays signed in.
 2. Click an account's stone to open it, already signed in. Several accounts can be open at the same time.
-3. When the provider says you've hit your limit, press **Limit hit** and choose when it resets.
+3. When the provider says you've hit your limit, press **Limit hit** and choose when it resets, or paste the message. In a Brave or Edge private space, Hopper usually notices on its own.
 4. Press **Hop**, or the global shortcut, to open the next ready account.
 
 ### Private spaces
 
 A private space is a separate browser data folder Hopper keeps for one account, in `%LOCALAPPDATA%\app.hopper.desktop\spaces`. It opens as its own browser window, without your usual extensions and bookmarks, and never shows up in the browser's profile list. Deleting the account in Hopper deletes its space. Switching the account to another browser starts a new space, so you sign in again.
+
+A new space doesn't have your saved passwords. Turn on Brave Sync (or your browser's own sync) in it, or add your password manager's extension once, and autofill works there too.
 
 ### Using your own browser profiles
 
@@ -124,6 +135,10 @@ pnpm site:deploy    # copies the installer into site/ and deploys the landing pa
 ```
 
 Rust build output grows quickly, so run `pnpm clean` when you're done for a while.
+
+`pnpm release` signs the update with the key in `%USERPROFILE%\.tauri\hopper-updater.key` (or `TAURI_SIGNING_PRIVATE_KEY`) and writes `releases/latest.json`, which `pnpm site:deploy` publishes for installed copies to find. Keep a backup of that key: without it, installed copies can't update anymore. Make one with `pnpm tauri signer generate -w <path>`, and put its public key in `src-tauri/tauri.conf.json`.
+
+The limit watcher's source is in `extension/`. Hopper builds it into the app and writes it into each Brave or Edge private space when it opens one.
 
 `pnpm dev` on its own runs the UI in a browser with sample data and no desktop backend.
 

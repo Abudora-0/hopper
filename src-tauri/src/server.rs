@@ -64,11 +64,7 @@ pub struct Status {
 impl BrowserView {
     pub fn new(app: &AppHandle, dir: PathBuf) -> Self {
         let token_path = dir.join("browser-view.token");
-        let token = fs::read_to_string(&token_path)
-            .ok()
-            .map(|t| t.trim().to_string())
-            .filter(|t| t.len() == 64)
-            .unwrap_or_else(|| write_new_token(&token_path));
+        let token = read_token(&token_path);
         let (events, _) = broadcast::channel(32);
         for name in EVENTS {
             let tx = events.clone();
@@ -103,7 +99,16 @@ fn base_url() -> String {
     format!("http://127.0.0.1:{PORT}")
 }
 
-fn write_new_token(path: &PathBuf) -> String {
+/// The token saved at `path`, or a new one when there is none yet.
+pub(crate) fn read_token(path: &std::path::Path) -> String {
+    fs::read_to_string(path)
+        .ok()
+        .map(|t| t.trim().to_string())
+        .filter(|t| t.len() == 64)
+        .unwrap_or_else(|| write_new_token(path))
+}
+
+fn write_new_token(path: &std::path::Path) -> String {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes).expect("system random source");
     let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
@@ -218,15 +223,15 @@ async fn require_token(State(app): State<AppHandle>, req: Request, next: Next) -
 }
 
 /// Constant-time comparison, so response timing does not leak the token.
-fn same_bytes(a: &[u8], b: &[u8]) -> bool {
+pub(crate) fn same_bytes(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
-type ApiError = (StatusCode, String);
+pub(crate) type ApiError = (StatusCode, String);
 
 /// Runs work on the main thread, like the desktop's own commands, so changes
 /// from a browser tab never race with changes from a window.
-async fn on_main<T: Send + 'static>(
+pub(crate) async fn on_main<T: Send + 'static>(
     app: &AppHandle,
     work: impl FnOnce(&AppHandle) -> T + Send + 'static,
 ) -> Result<T, ApiError> {

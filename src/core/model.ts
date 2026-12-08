@@ -5,6 +5,7 @@ export const BUILTIN_PROVIDERS = ["claude", "chatgpt", "gemini"] as const;
 export const BROWSER_KINDS = ["brave", "edge", "chrome", "firefox"] as const;
 /** Handoff source for an assistant Hopper does not track. */
 export const OTHER_SOURCE = "other";
+export const THEMES = ["system", "light", "dark"] as const;
 
 export const providerIdSchema = z.string().regex(/^[a-z0-9-]{1,48}$/);
 export const browserKindSchema = z.enum(BROWSER_KINDS);
@@ -78,6 +79,10 @@ export const settingsSchema = z.object({
   /** Serve the UI on 127.0.0.1 for a browser tab or PWA. */
   browserView: z.boolean().default(false),
   tags: z.array(z.string()),
+  checkForUpdates: z.boolean().default(true),
+  /** Private spaces in Brave and Edge report the limit message they see. */
+  autoLimit: z.boolean().default(true),
+  theme: z.enum(THEMES).default("system"),
 });
 
 /** A handoff target: which provider suits a kind of work, and how to brief it. */
@@ -103,6 +108,7 @@ export const uiStateSchema = z.object({
   routeId: z.string().nullable().default(null),
   /** A provider id, or OTHER_SOURCE. */
   handoffSource: z.string().default("claude"),
+  introSeen: z.boolean().default(false),
 });
 
 export const SCHEMA_VERSION = 1;
@@ -124,6 +130,7 @@ export type Preset = z.infer<typeof presetSchema>;
 export type Account = z.infer<typeof accountSchema>;
 export type Provider = z.infer<typeof providerSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
+export type Theme = (typeof THEMES)[number];
 export type UiState = z.infer<typeof uiStateSchema>;
 export type Route = z.infer<typeof routeSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;

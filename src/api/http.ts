@@ -107,6 +107,10 @@ export function createHttpApi(): HopperApi {
     browserViewStatus: desktopOnly,
     openBrowserView: desktopOnly,
     resetBrowserViewLink: desktopOnly,
+    checkUpdate: desktopOnly,
+    installUpdate: desktopOnly,
+    onUpdateAvailable: () => Promise.resolve(() => {}),
+    openLink: async (url) => void window.open(url, "_blank", "noopener"),
     initialPanel: () => params.get("panel"),
   };
 }

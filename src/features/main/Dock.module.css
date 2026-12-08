@@ -4,7 +4,7 @@
   gap: 20px;
   padding: 18px 18px 18px 28px;
   border-radius: 48px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 16px 48px color-mix(in srgb, var(--p-a) 22%, rgb(26 20 36 / 0.08));
 }
 

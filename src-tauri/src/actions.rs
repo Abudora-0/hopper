@@ -11,7 +11,7 @@ use tauri_plugin_notification::NotificationExt;
 use crate::platform::Place;
 use crate::spaces::Spaces;
 use crate::store::{AccountView, Store, now_ms};
-use crate::{hop, platform, scheduler, settings, tray};
+use crate::{hop, limits, platform, scheduler, settings, tray};
 
 pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
     let store = app.state::<Store>();
@@ -32,7 +32,8 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
 
     let space = if account.space { Some(app.state::<Spaces>().path(account)?) } else { None };
     let place = space.as_deref().map_or(Place::Profile(&account.profile_dir), Place::Space);
-    platform::launch(&account.browser, place, &url, &account.container)?;
+    let extension = space.as_deref().and_then(|dir| limits::prepare_extension(app, account, dir));
+    platform::launch(&account.browser, place, &url, &account.container, extension.as_deref())?;
 
     let now = now_ms();
     let provider = account.provider.clone();

@@ -33,4 +33,5 @@ releases/
 
 # Landing page: the installer is copied in at deploy time
 site/downloads/
+site/updates/
 .vercel

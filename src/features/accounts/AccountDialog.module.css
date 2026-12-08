@@ -36,7 +36,7 @@
 
 .provider[aria-checked="true"] {
   opacity: 1;
-  border-color: #fff;
+  border-color: var(--surface);
   box-shadow: 0 0 0 3px var(--p-deep);
 }
 
@@ -120,7 +120,7 @@
   padding: 0 18px;
   border: 2px solid var(--p-track);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -156,7 +156,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   background: var(--p-deep);
-  color: #fff;
+  color: var(--on-deep);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -195,7 +195,7 @@
 
 .warn {
   margin: 10px 0 0;
-  color: #b42318;
+  color: var(--danger);
   font-size: 15px;
   font-weight: 600;
 }
@@ -209,7 +209,7 @@
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--p-soft) 60%, #fff);
+  background: color-mix(in srgb, var(--p-soft) 60%, var(--surface));
 }
 
 .slotText {

@@ -31,6 +31,11 @@ export interface ShortcutError {
   message: string;
 }
 
+export interface UpdateInfo {
+  version: string;
+  notes: string;
+}
+
 export type WindowKind = "main" | "switcher";
 /** desktop: a Tauri window. browser: the browser view or PWA. preview: `pnpm dev` with sample data. */
 export type Host = "desktop" | "browser" | "preview";
@@ -64,6 +69,13 @@ export interface HopperApi {
   browserViewStatus(): Promise<BrowserViewStatus>;
   openBrowserView(): Promise<void>;
   resetBrowserViewLink(): Promise<BrowserViewStatus>;
+  /** Desktop only: null when this is the newest version. */
+  checkUpdate(): Promise<UpdateInfo | null>;
+  /** Desktop only: installs what checkUpdate found and restarts Hopper. */
+  installUpdate(): Promise<void>;
+  onUpdateAvailable(cb: (info: UpdateInfo) => void): Promise<Unlisten>;
+  /** Opens an https page in the default browser. */
+  openLink(url: string): Promise<void>;
   /** Panel requested when the window was created, e.g. "settings". */
   initialPanel(): string | null;
 }

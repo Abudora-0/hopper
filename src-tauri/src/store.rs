@@ -147,6 +147,9 @@ pub struct SettingsView {
     pub start_with_os: bool,
     pub show_next_reset_in_tray: bool,
     pub browser_view: bool,
+    pub check_for_updates: bool,
+    /// Lets the companion extension in private spaces report usage limits.
+    pub auto_limit: bool,
 }
 
 impl Default for SettingsView {
@@ -158,6 +161,8 @@ impl Default for SettingsView {
             start_with_os: false,
             show_next_reset_in_tray: true,
             browser_view: false,
+            check_for_updates: true,
+            auto_limit: true,
         }
     }
 }

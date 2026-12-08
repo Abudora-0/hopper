@@ -41,7 +41,7 @@
 
 .btn-primary {
   background: var(--p-deep);
-  color: #fff;
+  color: var(--on-deep);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -49,7 +49,7 @@
 }
 
 .btn-outline {
-  background: #fff;
+  background: var(--surface);
   border-color: var(--p-deep);
   color: var(--p-deep);
 }
@@ -78,11 +78,11 @@
 
 .btn-danger {
   background: transparent;
-  color: #b42318;
+  color: var(--danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #fdecea;
+  background: var(--danger-soft);
 }
 
 .icon-btn {
@@ -103,7 +103,7 @@
 .kbd {
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.22);
+  background: color-mix(in srgb, var(--surface) 22%, transparent);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -119,20 +119,20 @@
   padding: 0 20px;
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.75);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
   color: var(--p-ink);
   font-weight: 600;
   font-size: 16px;
 }
 
 .chip:hover {
-  background: #fff;
+  background: var(--surface);
 }
 
 .chip[aria-pressed="true"],
 .chip[aria-checked="true"] {
   background: var(--p-ink);
-  color: #fff;
+  color: var(--on-deep);
 }
 
 .chip-dashed {
@@ -145,7 +145,7 @@
   display: inline-block;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--surface);
   color: var(--p-ink);
   font-size: 14px;
   font-weight: 600;
@@ -170,7 +170,7 @@
   padding: 0 16px;
   border: 2px solid var(--p-track);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
   color: var(--p-ink);
   font-size: 17px;
   font-weight: 600;
@@ -238,7 +238,7 @@
   overflow-y: auto;
   overscroll-behavior: none;
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 12px 40px rgb(26 20 36 / 0.2);
   list-style: none;
   scrollbar-width: thin;
@@ -345,7 +345,7 @@ input[type="radio"] {
   padding: 0;
   border: none;
   border-radius: 28px;
-  background: #fff;
+  background: var(--surface);
   color: var(--p-ink);
   box-shadow: 0 30px 80px rgb(26 20 36 / 0.3);
   max-height: calc(100vh - 48px);
@@ -376,7 +376,7 @@ input[type="radio"] {
   min-width: 200px;
   padding: 6px;
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 12px 40px rgb(26 20 36 / 0.2);
 }
 
@@ -400,13 +400,17 @@ input[type="radio"] {
 }
 
 .menu button.danger {
-  color: #b42318;
+  color: var(--danger);
 }
 
 /* Toast */
 
 .toast {
   position: fixed;
+  /* Shown as a popover, so reset its default placement and frame. */
+  inset: auto;
+  margin: 0;
+  border: none;
   left: 50%;
   bottom: 24px;
   z-index: 50;
@@ -415,11 +419,11 @@ input[type="radio"] {
   padding: 14px 20px;
   border-radius: var(--radius-md);
   background: var(--text);
-  color: #fff;
+  color: var(--on-deep);
   font-weight: 600;
   box-shadow: 0 12px 40px rgb(26 20 36 / 0.3);
 }
 
 .toast[data-tone="error"] {
-  background: #7a1610;
+  background: var(--danger-ink);
 }

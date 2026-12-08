@@ -2,6 +2,7 @@ mod actions;
 mod briefs;
 mod commands;
 mod hop;
+mod limits;
 mod platform;
 mod scheduler;
 mod server;
@@ -9,6 +10,7 @@ mod settings;
 mod spaces;
 mod store;
 mod tray;
+mod updates;
 
 use tauri::{Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -22,6 +24,7 @@ pub fn run() {
         // Must be first: a second launch just focuses the running Hopper.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main(app, None)))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_FLAG])))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -30,11 +33,13 @@ pub fn run() {
         )
         .manage(settings::Applied::default())
         .manage(tray::SwitcherBlur::default())
+        .manage(updates::Pending::default())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let handle = app.handle();
             app.manage(server::BrowserView::new(handle, dir.clone()));
             app.manage(briefs::Briefs::new(&dir));
+            app.manage(limits::Bridge::new(&dir));
             app.manage(store::Store::open(dir));
             let spaces = spaces::Spaces::new(app.path().app_local_data_dir()?.join("spaces"));
             spaces.sweep();
@@ -42,7 +47,9 @@ pub fn run() {
             tray::create(handle)?;
             settings::apply(handle);
             scheduler::start(handle);
+            limits::start(handle);
             tray::refresh_tooltip(handle);
+            updates::check_later(handle);
             if !std::env::args().any(|a| a == HIDDEN_FLAG) {
                 tray::show_main(handle, None);
             }
@@ -63,6 +70,9 @@ pub fn run() {
             commands::write_brief,
             commands::delete_brief,
             commands::show_briefs_folder,
+            commands::check_update,
+            commands::install_update,
+            commands::open_link,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Hopper")

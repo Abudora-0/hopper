@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api, type BrowserInfo, type ShortcutError } from "../api";
+import { api, type BrowserInfo, type ShortcutError, type UpdateInfo } from "../api";
 import { parseData } from "../core/data";
 import type { HopperData } from "../core/model";
 
@@ -14,6 +14,8 @@ interface AppState {
   revision: number;
   browsers: BrowserInfo[];
   shortcutErrors: ShortcutError[];
+  /** A newer version found by the check at start or from About. */
+  newVersion: UpdateInfo | null;
   toast: Toast | null;
   load(): Promise<void>;
   /** Applies a change to the latest data and saves it, retrying once on a conflict. */
@@ -30,6 +32,7 @@ export const useApp = create<AppState>((set, get) => ({
   revision: 0,
   browsers: [],
   shortcutErrors: [],
+  newVersion: null,
   toast: null,
 
   async load() {
@@ -108,4 +111,5 @@ async function sync(): Promise<void> {
   });
   await api.onShortcutErrors((errors) => useApp.setState({ shortcutErrors: errors }));
   useApp.setState({ shortcutErrors: await api.getShortcutErrors() });
+  await api.onUpdateAvailable((info) => useApp.setState({ newVersion: info }));
 }

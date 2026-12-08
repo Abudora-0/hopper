@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { api, type BrowserViewStatus, type ShortcutError } from "../../api";
 import { presetResetAt, presetShortLabel } from "../../core/cooldown";
 import { exportAccounts, importAccounts } from "../../core/data";
-import { BROWSER_KINDS, type HopperData, type Preset, type ProviderId, type Settings } from "../../core/model";
+import { SITE_URL, SUPPORT_URL } from "../../core/links";
+import { BROWSER_KINDS, type HopperData, type Preset, type ProviderId, type Settings, type Theme } from "../../core/model";
 import { Dialog, Select, Toggle } from "../../components/controls";
 import { CloseIcon, PlusIcon } from "../../components/icons";
 import { HopperLogo } from "../../components/marks/HopperLogo";
@@ -24,22 +25,35 @@ const samePreset = (a: Preset, b: Preset) =>
 
 const isWindows = navigator.userAgent.includes("Windows");
 
-export function SettingsDialog({ open, data, onClose }: { open: boolean; data: HopperData; onClose(): void }) {
+const THEME_CHOICES: { value: Theme; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+interface Props {
+  data: HopperData;
+  onClose(): void;
+  onShowIntro(): void;
+}
+
+export function SettingsDialog({ open, ...props }: Props & { open: boolean }) {
   const titleId = useId();
   return (
-    <Dialog open={open} onClose={onClose} labelledBy={titleId} className={styles.dialog}>
-      <SettingsBody data={data} onClose={onClose} titleId={titleId} />
+    <Dialog open={open} onClose={props.onClose} labelledBy={titleId} className={styles.dialog}>
+      <SettingsBody {...props} titleId={titleId} />
     </Dialog>
   );
 }
 
-function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose(): void; titleId: string }) {
+function SettingsBody({ data, onClose, onShowIntro, titleId }: Props & { titleId: string }) {
   const update = useApp((s) => s.update);
   const browsers = useApp((s) => s.browsers);
   const scanBrowsers = useApp((s) => s.scanBrowsers);
   const shortcutErrors = useApp((s) => s.shortcutErrors);
   const showToast = useApp((s) => s.showToast);
   const browserLabelId = useId();
+  const themeLabelId = useId();
   const [adding, setAdding] = useState<ProviderId | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const s = data.settings;
@@ -274,6 +288,24 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
               checked={s.showNextResetInTray}
               onChange={(v) => setSettings({ showNextResetInTray: v })}
             />
+            <Toggle
+              label="Notice limits in private spaces"
+              hint="Brave and Edge spaces watch for the limit message and start the cooldown"
+              checked={s.autoLimit}
+              onChange={(v) => setSettings({ autoLimit: v })}
+            />
+            <div className={styles.inlineField}>
+              <span id={themeLabelId} className="toggle-label">
+                Appearance
+              </span>
+              <Select
+                className={styles.browserSelect}
+                labelledBy={themeLabelId}
+                value={s.theme}
+                onChange={(theme) => setSettings({ theme })}
+                options={THEME_CHOICES}
+              />
+            </div>
           </section>
 
           <BrowserViewCard enabled={s.browserView} setEnabled={(v) => setSettings({ browserView: v })} />
@@ -303,6 +335,12 @@ function SettingsBody({ data, onClose, titleId }: { data: HopperData; onClose():
               />
             </div>
           </section>
+
+          <AboutCard
+            checkForUpdates={s.checkForUpdates}
+            setCheckForUpdates={(v) => setSettings({ checkForUpdates: v })}
+            onShowIntro={onShowIntro}
+          />
         </div>
       </div>
     </div>
@@ -374,6 +412,100 @@ function BrowserViewCard({ enabled, setEnabled }: { enabled: boolean; setEnabled
           </div>
         </>
       )}
+    </section>
+  );
+}
+
+function AboutCard({
+  checkForUpdates,
+  setCheckForUpdates,
+  onShowIntro,
+}: {
+  checkForUpdates: boolean;
+  setCheckForUpdates(v: boolean): Promise<void>;
+  onShowIntro(): void;
+}) {
+  const showToast = useApp((s) => s.showToast);
+  const found = useApp((s) => s.newVersion);
+  const [busy, setBusy] = useState<"checking" | "installing" | null>(null);
+  const desktop = api.host === "desktop";
+
+  const check = async () => {
+    setBusy("checking");
+    try {
+      const info = await api.checkUpdate();
+      useApp.setState({ newVersion: info });
+      if (!info) showToast(`Hopper ${__APP_VERSION__} is the newest version.`);
+    } catch (e) {
+      showToast(String(e), "error");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const install = async () => {
+    setBusy("installing");
+    try {
+      // Hopper closes while the installer runs and opens again afterwards.
+      await api.installUpdate();
+    } catch (e) {
+      showToast(String(e), "error");
+      setBusy(null);
+    }
+  };
+
+  const link = (url: string) => api.openLink(url).catch((e) => showToast(String(e), "error"));
+
+  return (
+    <section className={styles.card}>
+      <h3>About</h3>
+      <div className={styles.about}>
+        <HopperLogo size={48} title="" />
+        <div>
+          <p className={styles.aboutName}>Hopper {__APP_VERSION__}</p>
+          <p className={styles.cardHint}>Free, and made as a hobby project.</p>
+        </div>
+      </div>
+      {found && (
+        <div className={styles.update} role="status">
+          <p className={styles.updateTitle}>Hopper {found.version} is available</p>
+          {found.notes && <p className={styles.updateNotes}>{found.notes}</p>}
+          <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => void install()}>
+            {busy === "installing" ? "Installing..." : `Install ${found.version}`}
+          </button>
+        </div>
+      )}
+      {desktop && (
+        <Toggle
+          label="Check for updates"
+          hint="A little after Hopper starts. Nothing is installed without asking."
+          checked={checkForUpdates}
+          onChange={(v) => void setCheckForUpdates(v)}
+        />
+      )}
+      <div className={`${styles.dataButtons} ${styles.aboutButtons}`}>
+        {desktop && !found && (
+          <button
+            type="button"
+            className={`btn ${styles.accentOutline}`}
+            disabled={busy !== null}
+            onClick={() => void check()}
+          >
+            {busy === "checking" ? "Checking..." : "Check now"}
+          </button>
+        )}
+        <button type="button" className={`btn ${styles.accentOutline}`} onClick={onShowIntro}>
+          Show the intro
+        </button>
+        <button type="button" className={`btn ${styles.accentOutline}`} onClick={() => void link(SITE_URL)}>
+          Website
+        </button>
+        {SUPPORT_URL && (
+          <button type="button" className={`btn ${styles.support}`} onClick={() => void link(SUPPORT_URL)}>
+            Support Hopper
+          </button>
+        )}
+      </div>
     </section>
   );
 }

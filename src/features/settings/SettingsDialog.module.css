@@ -1,12 +1,12 @@
 .dialog {
   width: min(1180px, calc(100vw - 48px));
-  background: #f4f2ef;
+  background: var(--sunken);
   color: var(--text);
   /* Settings use the neutral palette, not the provider's. */
   --p-deep: var(--switch-accent);
   --p-ink: var(--text);
   --p-muted: var(--text-muted);
-  --p-soft: #ecebf7;
+  --p-soft: var(--neutral-soft);
   --p-track: var(--border);
 }
 
@@ -38,12 +38,12 @@
   margin-left: auto;
   border: none;
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
 }
 
 .close:hover {
-  background: #ebe7f5;
+  background: var(--neutral-soft);
 }
 
 .columns {
@@ -61,7 +61,7 @@
 .card {
   padding: 26px 30px;
   border-radius: 32px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 4px 24px rgb(26 20 36 / 0.05);
 }
 
@@ -150,7 +150,7 @@
   padding: 4px;
   border-radius: 50%;
   background: var(--p-deep);
-  color: #fff;
+  color: var(--on-deep);
   opacity: 0;
   transform: scale(0.6);
   transition:
@@ -216,16 +216,17 @@
 .accentOutline {
   min-height: 52px;
   border-color: var(--switch-accent);
-  background: #fff;
+  background: var(--surface);
   color: var(--switch-accent);
 }
 
 .accentOutline:hover {
-  background: #efedfe;
+  background: var(--accent-soft);
 }
 
 .dataButtons {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -233,8 +234,8 @@
   margin: 8px 0;
   padding: 12px 16px 12px 32px;
   border-radius: var(--radius-sm);
-  background: #fdecea;
-  color: #7a1610;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
   font-size: 14px;
 }
 
@@ -254,7 +255,7 @@
   padding: 0 18px;
   border: 2px solid var(--border);
   border-radius: var(--radius-md);
-  background: #f7f5f2;
+  background: var(--bg);
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
@@ -266,7 +267,7 @@
 }
 
 .body :global(.shortcut-error) {
-  color: #b42318;
+  color: var(--danger);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
@@ -278,14 +279,14 @@
 
 .body :global(.shortcut-row[data-error="true"] .shortcut-key) {
   border-color: #d92d20;
-  background: #fdecea;
-  color: #7a1610;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
   text-decoration: line-through;
 }
 
 .body :global(.shortcut-key[data-recording="true"]) {
   border-color: var(--switch-accent);
-  background: #efedfe;
+  background: var(--accent-soft);
   color: var(--switch-accent);
 }
 
@@ -373,4 +374,62 @@
   font-weight: 500;
   line-height: 1.45;
   resize: vertical;
+}
+
+.about {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 6px;
+}
+
+.about .cardHint {
+  margin: 0;
+}
+
+.aboutName {
+  margin: 0 0 2px;
+  font-family: var(--font-brand);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.update {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 16px 18px;
+  border: 2px solid var(--switch-accent);
+  border-radius: 20px;
+}
+
+.updateTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.updateNotes {
+  max-height: 160px;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.support {
+  min-height: 52px;
+  border: none;
+  background: linear-gradient(135deg, var(--brand-1), #ffc15e);
+  color: #2b1208;
+}
+
+.support:hover {
+  filter: brightness(1.05);
+}
+
+.aboutButtons {
+  margin-top: 12px;
 }

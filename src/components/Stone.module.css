@@ -18,13 +18,13 @@
   gap: 2px;
   background: var(--p-gradient);
   box-shadow:
-    0 0 0 9px color-mix(in srgb, var(--p-b) 35%, rgb(255 255 255 / 0.6)),
+    0 0 0 9px color-mix(in srgb, var(--p-b) 35%, color-mix(in srgb, var(--surface) 60%, transparent)),
     0 14px 44px color-mix(in srgb, var(--p-a) 50%, transparent);
 }
 
 .mini.ready {
   box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--p-b) 35%, rgb(255 255 255 / 0.6)),
+    0 0 0 5px color-mix(in srgb, var(--p-b) 35%, color-mix(in srgb, var(--surface) 60%, transparent)),
     0 6px 18px color-mix(in srgb, var(--p-a) 45%, transparent);
 }
 
@@ -52,7 +52,7 @@
   justify-items: center;
   gap: 4px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
 }
 
 .countdown {

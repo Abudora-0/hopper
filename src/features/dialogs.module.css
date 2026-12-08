@@ -30,7 +30,7 @@
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--p-soft) 75%, #fff);
+  background: color-mix(in srgb, var(--p-soft) 75%, var(--surface));
 }
 
 .title {

@@ -73,9 +73,12 @@ export function defaultData(): HopperData {
       showNextResetInTray: true,
       browserView: false,
       tags: ["Study", "Personal", "Work"],
+      checkForUpdates: true,
+      autoLimit: true,
+      theme: "system",
     },
     routes: structuredClone(DEFAULT_ROUTES),
     workspaces: [],
-    ui: { lastProvider: "claude", tagFilter: null, workspaceId: null, routeId: null, handoffSource: "claude" },
+    ui: { lastProvider: "claude", tagFilter: null, workspaceId: null, routeId: null, handoffSource: "claude", introSeen: false },
   };
 }

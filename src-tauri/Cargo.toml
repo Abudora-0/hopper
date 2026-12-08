@@ -1,6 +1,6 @@
 [package]
 name = "hopper"
-version = "0.1.0"
+version = "0.2.0"
 description = "Switch between AI accounts when one hits its limit"
 edition = "2024"
 
@@ -21,10 +21,11 @@ tauri-plugin-global-shortcut = "2.4.1"
 tauri-plugin-autostart = "2.7.0"
 tauri-plugin-single-instance = "2.5.5"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "json"] }
-tokio = { version = "1.54.1", features = ["net", "sync"] }
+tokio = { version = "1.54.1", features = ["net", "sync", "time"] }
 futures-util = { version = "0.3.34", default-features = false }
 getrandom = "0.3"
 arboard = { version = "3.7.0", default-features = false }
+tauri-plugin-updater = "2.14.1"
 
 # Full debug info for every dependency made target/debug grow past 12 GB.
 # Line tables still give readable backtraces for our own code.

@@ -11,6 +11,7 @@ import { NEUTRAL_THEME, providerVars, themeVars } from "../../theme/providers";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { AccountDialog } from "../accounts/AccountDialog";
 import { HandoffDialog } from "../handoff/HandoffDialog";
+import { IntroDialog } from "../intro/IntroDialog";
 import { LimitHitDialog } from "../limit/LimitHitDialog";
 import { ProviderDialog } from "../providers/ProviderDialog";
 import { SettingsDialog } from "../settings/SettingsDialog";
@@ -27,6 +28,7 @@ type Panel =
   | { kind: "edit"; id: string }
   | { kind: "limit"; id: string }
   | { kind: "delete"; id: string }
+  | { kind: "intro" }
   | null;
 
 export function MainWindow({ data }: { data: HopperData }) {
@@ -35,7 +37,9 @@ export function MainWindow({ data }: { data: HopperData }) {
   const open = useApp((s) => s.open);
   // Hide the shortcut hint when pressing it would do nothing.
   const hopShortcutFailed = useApp((s) => s.shortcutErrors.some((e) => e.field === "hop" || e.field === null));
-  const [panel, setPanel] = useState<Panel>(() => namedPanel(api.initialPanel()));
+  const [panel, setPanel] = useState<Panel>(
+    () => namedPanel(api.initialPanel()) ?? (data.ui.introSeen ? null : { kind: "intro" }),
+  );
 
   useEffect(() => {
     const off = api.onOpenPanel((p) => {
@@ -66,6 +70,11 @@ export function MainWindow({ data }: { data: HopperData }) {
   const usedTags = data.settings.tags.filter((t) => all.some((a) => a.tag === t));
 
   const setUi = (patch: Partial<HopperData["ui"]>) => update((d) => ({ ...d, ui: { ...d.ui, ...patch } }));
+
+  const closeIntro = (next: Panel = null) => {
+    setPanel(next);
+    if (!data.ui.introSeen) void setUi({ introSeen: true });
+  };
 
   const selectProvider = (id: ProviderId) => {
     if (id !== providerId) void setUi({ lastProvider: id, tagFilter: null });
@@ -174,7 +183,15 @@ export function MainWindow({ data }: { data: HopperData }) {
         <p className={styles.privacy}>Logins stay inside your browser. Hopper never sees passwords or cookies.</p>
       </main>
 
-      <SettingsDialog open={panel?.kind === "settings"} data={data} onClose={() => setPanel(null)} />
+      <SettingsDialog
+        open={panel?.kind === "settings"}
+        data={data}
+        onClose={() => setPanel(null)}
+        onShowIntro={() => setPanel({ kind: "intro" })}
+      />
+      {panel?.kind === "intro" && (
+        <IntroDialog data={data} onClose={() => closeIntro()} onAddAccount={() => closeIntro({ kind: "add" })} />
+      )}
       <HandoffDialog open={panel?.kind === "handoff"} data={data} onClose={() => setPanel(null)} />
       <ProviderDialog
         open={panel?.kind === "provider"}

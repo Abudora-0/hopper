@@ -153,6 +153,10 @@ export function createMockApi(): HopperApi {
     }),
     openBrowserView: async () => {},
     resetBrowserViewLink: async () => ({ running: true, url: "http://127.0.0.1:47821", error: null }),
+    checkUpdate: async () => null,
+    installUpdate: async () => {},
+    onUpdateAvailable: noop,
+    openLink: async (url) => void window.open(url, "_blank", "noopener"),
     initialPanel: () => params.get("panel"),
   };
 }

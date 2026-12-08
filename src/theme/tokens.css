@@ -11,6 +11,17 @@
   --switch-accent: #5a4df0;
   --rail: #16111f;
   --white: #ffffff;
+  /* Cards, tiles and fields on top of --bg. */
+  --surface: #ffffff;
+  /* Behind cards, e.g. the Settings dialog. */
+  --sunken: #f4f2ef;
+  /* Text on --p-deep, --p-ink or --text backgrounds. */
+  --on-deep: #ffffff;
+  --neutral-soft: #ebe7f5;
+  --accent-soft: #efedfe;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --danger-ink: #7a1610;
 
   /* Logo stops, shared by every theme. */
   --brand-1: #ff7a3d;
@@ -50,6 +61,42 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Dark theme, set on <html> from Settings. Provider colors are re-derived
+   from each provider's two gradient stops, and !important lets this win over
+   the inline variables providerVars() sets on themed elements. */
+:root[data-theme="dark"] {
+  --bg: #14111b;
+  --surface: #1f1a29;
+  --sunken: #17131f;
+  --text: #f1edf7;
+  --text-muted: #a9a1b6;
+  --border: #362f44;
+  --switch-accent: #9d94ff;
+  --rail: #0c0912;
+  --on-deep: #14111b;
+  --neutral-soft: #2a2437;
+  --accent-soft: #2b2645;
+  --danger: #ff8a7a;
+  --danger-soft: #3a1c1c;
+  --danger-ink: #ffb4a8;
+  --shadow-dock: 0 12px 40px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] [style*="--p-a"] {
+  --p-deep: color-mix(in srgb, var(--p-a) 78%, #fff) !important;
+  --p-ink: color-mix(in srgb, var(--p-a) 12%, #fff) !important;
+  --p-muted: color-mix(in srgb, var(--p-a) 40%, #b9b2c4) !important;
+  --p-soft: color-mix(in srgb, var(--p-a) 14%, #191520) !important;
+  --p-track: color-mix(in srgb, var(--p-a) 38%, #2a2437) !important;
+  --p-gradient: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--p-a) 58%, #120e18),
+    color-mix(in srgb, var(--p-b) 42%, #120e18)
+  ) !important;
 }
 
 html,

@@ -126,7 +126,7 @@
 }
 
 .textarea::placeholder {
-  color: color-mix(in srgb, var(--p-muted) 75%, #fff);
+  color: color-mix(in srgb, var(--p-muted) 75%, var(--surface));
 }
 
 .routes {
@@ -144,7 +144,7 @@
   padding: 14px 16px;
   border: 2px solid var(--border);
   border-radius: 20px;
-  background: #fff;
+  background: var(--surface);
   color: var(--p-ink);
   text-align: left;
   cursor: pointer;
@@ -156,7 +156,7 @@
 
 .route[aria-checked="true"] {
   border-color: var(--p-deep);
-  background: color-mix(in srgb, var(--p-soft) 45%, #fff);
+  background: color-mix(in srgb, var(--p-soft) 45%, var(--surface));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-deep) 18%, transparent);
 }
 
@@ -191,8 +191,8 @@
   height: 26px;
   border-radius: 50%;
   background: var(--p-deep);
-  color: #fff;
-  box-shadow: 0 0 0 3px #fff;
+  color: var(--on-deep);
+  box-shadow: 0 0 0 3px var(--surface);
 }
 
 .side {
@@ -230,7 +230,7 @@
 }
 
 .saveState[data-state="error"] {
-  color: #b42318;
+  color: var(--danger);
 }
 
 .projectRow {

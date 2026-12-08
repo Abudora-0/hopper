@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Hopper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "app.hopper.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -17,7 +17,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "publisher": "Hopper",
     "category": "Productivity",
     "shortDescription": "Switch between AI accounts when one hits its limit",
@@ -36,6 +38,18 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZCRjFCRTlCQjNCMjdGMzAKUldRd2Y3S3ptNzd4YTloWWZReC85RzVPWThmQ3RRVkVJUVM4b2FJYjVxOStqK3kvcUxYTlV2SUQK",
+      "endpoints": [
+        "https://hopperr.vercel.app/updates/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

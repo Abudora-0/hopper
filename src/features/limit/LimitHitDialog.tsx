@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { customResetAt, formatClock, presetLabel, presetResetAt, startCooldown } from "../../core/cooldown";
 import { replaceAccount } from "../../core/data";
+import { isLimitMessage, readResetTime } from "../../../extension/limit.js";
 import { pickNext } from "../../core/hop";
 import { providerById } from "../../core/providers";
 import type { Account, HopperData } from "../../core/model";
@@ -12,7 +13,7 @@ import { providerVars } from "../../theme/providers";
 import d from "../dialogs.module.css";
 import styles from "./LimitHitDialog.module.css";
 
-type Choice = { kind: "preset"; index: number } | { kind: "custom" };
+type Choice = { kind: "preset"; index: number } | { kind: "custom" } | { kind: "pasted"; at: number };
 
 export function LimitHitDialog({ account, data, onClose }: { account: Account; data: HopperData; onClose(): void }) {
   const titleId = useId();
@@ -24,10 +25,28 @@ export function LimitHitDialog({ account, data, onClose }: { account: Account; d
   const [now] = useState(() => Date.now());
   const [choice, setChoice] = useState<Choice | null>(presets.length ? { kind: "preset", index: 0 } : null);
   const [custom, setCustom] = useState("");
+  const [pasted, setPasted] = useState("");
   const [hop, setHop] = useState(true);
 
   const resetAt =
-    choice?.kind === "preset" ? presetResetAt(presets[choice.index], Date.now()) : choice ? customResetAt(custom, Date.now()) : null;
+    choice?.kind === "preset"
+      ? presetResetAt(presets[choice.index], Date.now())
+      : choice?.kind === "pasted"
+        ? choice.at
+        : choice
+          ? customResetAt(custom, Date.now())
+          : null;
+
+  const readPasted = (text: string) => {
+    setPasted(text);
+    const at = readResetTime(text, Date.now());
+    if (at !== null) setChoice({ kind: "pasted", at });
+    else if (choice?.kind === "pasted") setChoice(null);
+  };
+  let pastedHint: string | null = null;
+  if (choice?.kind === "pasted") pastedHint = `Resets ${formatClock(choice.at, Date.now())}`;
+  else if (pasted.trim())
+    pastedHint = isLimitMessage(pasted) ? "No reset time in this message. Pick one above." : "This does not look like a limit message.";
 
   const start = async () => {
     if (resetAt === null) return;
@@ -102,6 +121,23 @@ export function LimitHitDialog({ account, data, onClose }: { account: Account; d
             {choice?.kind === "custom" && resetAt && (
               <span id={`${titleId}-custom`} className={styles.customHint}>
                 {formatClock(resetAt, Date.now())}
+              </span>
+            )}
+          </label>
+
+          <label className={styles.pasteRow}>
+            <span>Or paste the limit message</span>
+            <input
+              type="text"
+              className="input"
+              placeholder="You've hit your limit · resets 3pm"
+              value={pasted}
+              onChange={(e) => readPasted(e.target.value)}
+              aria-describedby={`${titleId}-pasted`}
+            />
+            {pastedHint && (
+              <span id={`${titleId}-pasted`} className={styles.customHint} data-found={choice?.kind === "pasted"}>
+                {pastedHint}
               </span>
             )}
           </label>

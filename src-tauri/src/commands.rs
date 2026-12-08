@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::store::{Snapshot, Store};
 use crate::briefs::Briefs;
-use crate::{actions, platform, server, settings, tray};
+use crate::{actions, platform, server, settings, tray, updates};
 
 #[tauri::command]
 pub fn get_data(store: State<Store>) -> Snapshot {
@@ -80,4 +80,23 @@ pub fn delete_brief(app: AppHandle, briefs: State<Briefs>, id: String) -> Result
 pub fn show_briefs_folder(briefs: State<Briefs>) -> Result<(), String> {
     std::fs::create_dir_all(briefs.dir()).map_err(|e| e.to_string())?;
     platform::open(&briefs.dir().to_string_lossy())
+}
+
+#[tauri::command]
+pub async fn check_update(app: AppHandle) -> Result<Option<updates::UpdateInfo>, String> {
+    updates::check(&app).await
+}
+
+#[tauri::command]
+pub async fn install_update(app: AppHandle) -> Result<(), String> {
+    updates::install(&app).await
+}
+
+/// Opens a web page in the default browser, e.g. the website from About.
+#[tauri::command]
+pub fn open_link(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("Only https links can be opened.".into());
+    }
+    platform::open(&url)
 }

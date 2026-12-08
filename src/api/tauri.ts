@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { BrowserInfo, BrowserViewStatus, HopperApi, ShortcutError, Snapshot } from "./types";
+import type { BrowserInfo, BrowserViewStatus, HopperApi, ShortcutError, Snapshot, UpdateInfo } from "./types";
 
 declare global {
   interface Window {
@@ -34,6 +34,10 @@ export function createTauriApi(): HopperApi {
     browserViewStatus: () => invoke<BrowserViewStatus>("browser_view_status"),
     openBrowserView: () => invoke("open_browser_view"),
     resetBrowserViewLink: () => invoke<BrowserViewStatus>("reset_browser_view_link"),
+    checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
+    installUpdate: () => invoke("install_update"),
+    onUpdateAvailable: (cb) => listen<UpdateInfo>("update-available", (e) => cb(e.payload)),
+    openLink: (url) => invoke("open_link", { url }),
     initialPanel: () => window.__HOPPER_PANEL__ ?? null,
   };
 }

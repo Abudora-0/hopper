@@ -104,7 +104,8 @@ pub enum Place<'a> {
 }
 
 /// `container` only applies to Firefox profiles; empty opens the link without one.
-pub fn launch(kind: &str, place: Place, url: &str, container: &str) -> Result<(), String> {
+/// `extension` is a folder loaded into a Chromium private space.
+pub fn launch(kind: &str, place: Place, url: &str, container: &str, extension: Option<&Path>) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err("Only https links can be opened.".into());
     }
@@ -146,12 +147,18 @@ pub fn launch(kind: &str, place: Place, url: &str, container: &str) -> Result<()
                 chromium::forget_session(dir);
                 let mut data_dir = OsString::from("--user-data-dir=");
                 data_dir.push(dir);
-                vec![
+                let mut args = vec![
                     data_dir,
                     "--no-first-run".into(),
                     "--no-default-browser-check".into(),
                     "--hide-crash-restore-bubble".into(),
-                ]
+                ];
+                if let Some(ext) = extension {
+                    let mut load = OsString::from("--load-extension=");
+                    load.push(ext);
+                    args.push(load);
+                }
+                args
             }
         };
         (install, browser.name, args)

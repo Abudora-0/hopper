@@ -21,7 +21,7 @@ export function ConfirmDialog(p: {
           <button type="button" className="btn btn-ghost" onClick={p.onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" style={{ background: "#b42318" }} onClick={p.onConfirm}>
+          <button type="button" className="btn btn-primary" style={{ background: "var(--danger)" }} onClick={p.onConfirm}>
             {p.confirmLabel}
           </button>
         </div>

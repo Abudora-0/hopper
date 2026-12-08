@@ -20,6 +20,14 @@
   transition: background-color 300ms var(--ease);
 }
 
+/* Softer glows, so the provider color tints the dark background without lighting it up. */
+:global(:root[data-theme="dark"]) .stage {
+  background:
+    radial-gradient(900px 520px at 100% 0%, color-mix(in srgb, var(--p-b) 16%, transparent), transparent 70%),
+    radial-gradient(900px 600px at 100% 100%, color-mix(in srgb, var(--p-a) 12%, transparent), transparent 70%),
+    var(--p-soft);
+}
+
 /* The wheel over a dialog's backdrop would otherwise scroll the page behind it. */
 :global(html:has(dialog[open])) .stage {
   overflow-y: hidden;
@@ -117,7 +125,7 @@
   height: 16px;
   border-radius: 50%;
   background: var(--p-gradient);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-b) 40%, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-b) 40%, var(--surface));
 }
 
 .legendRing {

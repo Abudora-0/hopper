@@ -22,6 +22,13 @@ interface Props {
   onClose(): void;
 }
 
+const SYNC_NAMES: Record<BrowserKind, string> = {
+  brave: "Brave Sync",
+  edge: "Edge sync",
+  chrome: "Chrome sync",
+  firefox: "Firefox sync",
+};
+
 export function AccountDialog(props: Props) {
   const titleId = useId();
   return (
@@ -292,6 +299,12 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
                       ? `Hopper keeps a separate ${browserName} just for this account, apart from your own profiles. Sign in once${email.trim() ? ` with ${email.trim()}` : ""} and it stays signed in.`
                       : `Opens in this account's own ${browserName} space, already signed in.`}
                   </span>
+                  {space && needsSignIn && (
+                    <span className={styles.profileHint}>
+                      Tip: for saved passwords there, turn on {SYNC_NAMES[browser]} or add your password manager's
+                      extension in the space once.
+                    </span>
+                  )}
                   {editing && account?.space && account.browser !== browser && (
                     <span className={styles.profileHint}>
                       Switching browsers starts a new space, so you sign in again.

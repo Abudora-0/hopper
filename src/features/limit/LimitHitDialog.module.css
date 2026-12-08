@@ -17,7 +17,7 @@
   padding: 18px 22px;
   border: 2px solid var(--p-track);
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface);
   color: var(--p-ink);
   text-align: left;
   transition:
@@ -67,4 +67,16 @@
 .customHint {
   color: var(--p-muted);
   font-size: 15px;
+}
+
+.pasteRow {
+  display: grid;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.customHint[data-found="true"] {
+  color: var(--p-ink);
+  font-weight: 700;
 }
