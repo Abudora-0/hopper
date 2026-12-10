@@ -148,6 +148,8 @@ pub struct SettingsView {
     pub show_next_reset_in_tray: bool,
     pub browser_view: bool,
     pub check_for_updates: bool,
+    /// Installs a new version without asking, once no window is open.
+    pub auto_update: bool,
     /// Lets the companion extension in private spaces report usage limits.
     pub auto_limit: bool,
 }
@@ -162,6 +164,7 @@ impl Default for SettingsView {
             show_next_reset_in_tray: true,
             browser_view: false,
             check_for_updates: true,
+            auto_update: true,
             auto_limit: true,
         }
     }

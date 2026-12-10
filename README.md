@@ -7,9 +7,9 @@
 When one AI account hits its limit, hop to the next one.
 
 [![Website](https://img.shields.io/badge/website-hopperr.vercel.app-16111F?style=for-the-badge)](https://hopperr.vercel.app)
-[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.2.0_x64-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.2.1_x64-setup.exe)
 
-[![Release](https://img.shields.io/badge/release-v0.2.0-2EE59D)](https://github.com/Abudora-0/hopper/releases)
+[![Release](https://img.shields.io/badge/release-v0.2.1-2EE59D)](https://github.com/Abudora-0/hopper/releases)
 ![Platform](https://img.shields.io/badge/platform-Windows_10_%7C_11-6EA8FF)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-stable-B7410E?logo=rust&logoColor=white)
@@ -43,7 +43,7 @@ It can also help you move a piece of work from one assistant to another, using h
 - An optional browser view on `127.0.0.1` that installs as a PWA
 - Export and import of your account list
 - Light and dark themes, following Windows by default
-- Updates itself from the website, asking first
+- Updates itself from the website, automatically or after asking
 - A short intro on first start
 
 ## Privacy
@@ -60,7 +60,7 @@ The installer isn't code signed yet. If Windows SmartScreen stops it, choose **M
 
 Hopper runs in the tray. Closing the window leaves it running, and you quit it from the tray menu.
 
-From 0.2.0 on, Hopper checks [hopperr.vercel.app](https://hopperr.vercel.app) for a new version a little after it starts and offers it in **Settings > About**. Updates are signed, and Hopper installs only ones signed with its own key. Version 0.1.0 can't update itself, so install 0.2.0 over it once.
+From 0.2.0 on, Hopper checks [hopperr.vercel.app](https://hopperr.vercel.app) for a new version a little after it starts, then every few hours. By default it installs the update once Hopper's window is closed. Turn off **Install updates automatically** under **Settings > About** to be asked first. Updates are signed, and Hopper installs only ones signed with its own key. Version 0.1.0 can't update itself, so install 0.2.0 over it once.
 
 ## Using it
 

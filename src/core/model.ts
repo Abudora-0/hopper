@@ -80,6 +80,8 @@ export const settingsSchema = z.object({
   browserView: z.boolean().default(false),
   tags: z.array(z.string()),
   checkForUpdates: z.boolean().default(true),
+  /** Install a new version without asking. Off means Hopper only tells you. */
+  autoUpdate: z.boolean().default(true),
   /** Private spaces in Brave and Edge report the limit message they see. */
   autoLimit: z.boolean().default(true),
   theme: z.enum(THEMES).default("system"),

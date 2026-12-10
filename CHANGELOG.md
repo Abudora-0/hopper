@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Updates now install by themselves once Hopper's window is closed. To be asked first, turn off "Install updates automatically" in Settings.
+- Hopper checks for a new version every few hours, not only when it starts.
+- After you install an update from Settings, Hopper opens its window again.
+
 ## 0.2.0
 
 - Hopper now updates itself. It checks the website a little after it starts and asks before installing. Turn it off in Settings.

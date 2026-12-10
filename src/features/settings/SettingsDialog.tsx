@@ -336,11 +336,7 @@ function SettingsBody({ data, onClose, onShowIntro, titleId }: Props & { titleId
             </div>
           </section>
 
-          <AboutCard
-            checkForUpdates={s.checkForUpdates}
-            setCheckForUpdates={(v) => setSettings({ checkForUpdates: v })}
-            onShowIntro={onShowIntro}
-          />
+          <AboutCard settings={s} setSettings={setSettings} onShowIntro={onShowIntro} />
         </div>
       </div>
     </div>
@@ -417,12 +413,12 @@ function BrowserViewCard({ enabled, setEnabled }: { enabled: boolean; setEnabled
 }
 
 function AboutCard({
-  checkForUpdates,
-  setCheckForUpdates,
+  settings,
+  setSettings,
   onShowIntro,
 }: {
-  checkForUpdates: boolean;
-  setCheckForUpdates(v: boolean): Promise<void>;
+  settings: Settings;
+  setSettings(patch: Partial<Settings>): Promise<void>;
   onShowIntro(): void;
 }) {
   const showToast = useApp((s) => s.showToast);
@@ -478,9 +474,17 @@ function AboutCard({
       {desktop && (
         <Toggle
           label="Check for updates"
-          hint="A little after Hopper starts. Nothing is installed without asking."
-          checked={checkForUpdates}
-          onChange={(v) => void setCheckForUpdates(v)}
+          hint="When Hopper starts, then every few hours"
+          checked={settings.checkForUpdates}
+          onChange={(v) => void setSettings({ checkForUpdates: v })}
+        />
+      )}
+      {desktop && settings.checkForUpdates && (
+        <Toggle
+          label="Install updates automatically"
+          hint="Once Hopper's window is closed. Turn off to be asked first."
+          checked={settings.autoUpdate}
+          onChange={(v) => void setSettings({ autoUpdate: v })}
         />
       )}
       <div className={`${styles.dataButtons} ${styles.aboutButtons}`}>

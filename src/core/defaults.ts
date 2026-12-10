@@ -74,6 +74,7 @@ export function defaultData(): HopperData {
       browserView: false,
       tags: ["Study", "Personal", "Work"],
       checkForUpdates: true,
+      autoUpdate: true,
       autoLimit: true,
       theme: "system",
     },

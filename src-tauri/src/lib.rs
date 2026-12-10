@@ -40,6 +40,7 @@ pub fn run() {
             app.manage(server::BrowserView::new(handle, dir.clone()));
             app.manage(briefs::Briefs::new(&dir));
             app.manage(limits::Bridge::new(&dir));
+            let after_update = updates::take_restart_note(&dir);
             app.manage(store::Store::open(dir));
             let spaces = spaces::Spaces::new(app.path().app_local_data_dir()?.join("spaces"));
             spaces.sweep();
@@ -49,8 +50,8 @@ pub fn run() {
             scheduler::start(handle);
             limits::start(handle);
             tray::refresh_tooltip(handle);
-            updates::check_later(handle);
-            if !std::env::args().any(|a| a == HIDDEN_FLAG) {
+            updates::watch(handle);
+            if !after_update.unwrap_or_else(|| std::env::args().any(|a| a == HIDDEN_FLAG)) {
                 tray::show_main(handle, None);
             }
             Ok(())
