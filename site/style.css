@@ -925,18 +925,70 @@ kbd {
 }
 
 .foot {
-  padding-block: 28px;
-  border-top: 1px solid #382e4b;
-  background: var(--night);
-  color: #cdc6da;
-  font-size: 0.9rem;
+  padding-block: 72px 28px;
+  background: #0f0b16;
+  color: #b9b1c9;
+  font-size: 0.95rem;
 }
 
-.foot .wrap {
+.foot a:not(.btn) {
+  text-decoration: none;
+}
+
+.foot a:not(.btn):hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.foot-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px 48px;
+  padding-bottom: 56px;
+}
+
+.foot-about {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+
+.foot-about p {
+  max-width: 40ch;
+}
+
+.foot .brand {
+  color: #fff;
+}
+
+.foot .brand:hover {
+  text-decoration: none;
+}
+
+.foot h2 {
+  margin-bottom: 16px;
+  color: #fff;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.foot ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-legal {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 32px;
+  padding-top: 24px;
+  border-top: 1px solid #2b2339;
+  font-size: 0.85rem;
 }
 
 .releases :focus-visible,
@@ -965,6 +1017,14 @@ kbd {
   .hero {
     gap: 28px;
     padding-block: 48px 56px;
+  }
+
+  .foot-main {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .foot-about {
+    grid-column: 1 / -1;
   }
 
   .feature-flip .shot {

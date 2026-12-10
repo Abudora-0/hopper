@@ -216,7 +216,7 @@
         </div>
       </section>
 
-      <section class="steps wrap" aria-labelledby="steps-title">
+      <section id="setup" class="steps wrap" aria-labelledby="steps-title">
         <h2 id="steps-title">Setting up</h2>
         <ol>
           <li>
@@ -325,7 +325,7 @@
             </div>
           </article>
 
-          <div class="source">
+          <div id="source" class="source">
             <h3>Linux and building from source</h3>
             <p>
               There are no Linux downloads yet. With pnpm, Rust and the Tauri 2 prerequisites installed, you can build
@@ -339,9 +339,40 @@ pnpm tauri build</code></pre>
     </main>
 
     <footer class="foot">
-      <div class="wrap">
-        <p>Hopper is an independent project. It isn't affiliated with Anthropic, OpenAI or Google.</p>
-        <a href="https://github.com/Abudora-0/hopper">GitHub</a>
+      <div class="wrap foot-main">
+        <div class="foot-about">
+          <a class="brand" href="#main">
+            <img src="hopper.svg" alt="" width="40" height="40" />
+            <span>Hopper</span>
+          </a>
+          <p>
+            A free desktop app that moves you to your next ready AI account when one hits its limit. No sign-up, no ads
+            and no tracking.
+          </p>
+          <a class="btn btn-light" href="#releases">Download for Windows</a>
+        </div>
+        <nav aria-labelledby="foot-product">
+          <h2 id="foot-product">Product</h2>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#setup">Setting up</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#specs">Specifications</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="foot-project">
+          <h2 id="foot-project">Project</h2>
+          <ul>
+            <li><a href="#releases">Releases</a></li>
+            <li><a href="#source">Build from source</a></li>
+            <li><a href="https://github.com/Abudora-0/hopper">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap foot-legal">
+        <p>&copy; 2026 Hopper</p>
+        <p>Not affiliated with Anthropic, OpenAI or Google.</p>
+        <a href="#main">Back to top</a>
       </div>
     </footer>
 
