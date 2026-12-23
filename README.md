@@ -15,16 +15,28 @@ When one AI account hits its limit, hop to the next one.
 ![Rust](https://img.shields.io/badge/Rust-stable-B7410E?logo=rust&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![MIT license](https://img.shields.io/badge/license-MIT-FF7A3D)
 
-[Website](https://hopperr.vercel.app) | [Releases](https://github.com/Abudora-0/hopper/releases) | [Build from source](#building-from-source)
+[Website](https://hopperr.vercel.app) | [Docs](https://hopperr.vercel.app/docs) | [Build from source](#building-from-source)
 
 <img src="site/img/app-claude.webp" alt="Hopper's main window showing four Claude accounts, two ready and two counting down" width="860">
 
 </div>
 
+<p align="center">
+  <b>English</b> |
+  <a href="docs/i18n/README.ur.md">اردو</a> |
+  <a href="docs/i18n/README.hi.md">हिन्दी</a> |
+  <a href="docs/i18n/README.es.md">Español</a> |
+  <a href="docs/i18n/README.zh-CN.md">简体中文</a> |
+  <a href="docs/i18n/README.ar.md">العربية</a> |
+  <a href="docs/i18n/README.fr.md">Français</a> |
+  <a href="docs/i18n/README.pt-BR.md">Português</a>
+</p>
+
 ## What it does
 
-Hopper is for the moment a chat stops with "you've reached your limit" while another of your accounts sits unused in a different browser profile. It keeps a list of your Claude, ChatGPT and Gemini accounts. When one runs out, you mark it as resting, and Hopper opens the next ready account, already signed in. A desktop notification tells you when the resting one is back.
+Sometimes a chat stops with "you've reached your limit" while another of your accounts sits unused in a different browser profile. Hopper keeps a list of your Claude, ChatGPT and Gemini accounts. When one runs out, you mark it as resting, and Hopper opens the next ready account, already signed in. A desktop notification tells you when the resting one is back.
 
 It can also help you move a piece of work from one assistant to another, using handoff packs, project briefs and a clipboard shortcut.
 
@@ -46,6 +58,14 @@ It can also help you move a piece of work from one assistant to another, using h
 - Updates itself from the website, automatically or after asking
 - A short intro on first start
 
+## How it works
+
+1. Each account gets its own browser data folder, called a private space. Hopper opens your browser with that folder, on the provider's own site, so the account is already signed in.
+2. In Brave and Edge spaces, a small extension watches the page for the limit message. When it sees one, it sends the reset time to Hopper on `127.0.0.1`. You can also press Limit hit and type or paste the time.
+3. Hopper saves the reset as a clock time and sleeps until the next one is due. Then it sends the "ready again" notification, even if every window is closed.
+4. Hop opens the next account that is not resting.
+5. For a handoff, Hopper joins the project brief, the summary you copied and your next request into one prompt, copies it and opens the account you picked.
+
 ## Privacy
 
 Hopper never reads, stores or automates passwords, cookies or tokens. You sign in once in each account's private space or browser profile, and the login stays there. Your data is one JSON file plus a folder of markdown briefs on your own computer.
@@ -54,7 +74,7 @@ The limit watcher in private spaces runs only on the provider's own site. It loo
 
 ## Install
 
-Download the setup from [hopperr.vercel.app](https://hopperr.vercel.app) or from [Releases](https://github.com/Abudora-0/hopper/releases) and run it. It installs for your user only, so it doesn't ask for admin rights.
+[Download the setup](https://hopperr.vercel.app/downloads/Hopper_0.2.1_x64-setup.exe) and run it. It installs for your user only, so it doesn't ask for admin rights.
 
 The installer isn't code signed yet. If Windows SmartScreen stops it, choose **More info** and then **Run anyway**.
 
@@ -146,6 +166,14 @@ Windows builds an NSIS installer. Linux builds `.deb`, `.rpm` and AppImage packa
 
 The landing page is plain HTML, CSS and JavaScript in `site/`.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to send one, and the [code of conduct](CODE_OF_CONDUCT.md) applies to everyone taking part. Please report security problems the way [SECURITY.md](SECURITY.md) describes.
+
 ## Disclaimer
 
 Hopper is an independent project. It isn't affiliated with Anthropic, OpenAI or Google.
+
+## License
+
+Hopper is released under the [MIT License](LICENSE).
