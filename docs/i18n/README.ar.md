@@ -49,7 +49,7 @@
 
 ## التثبيت
 
-[نزّل ملف التثبيت وشغّله](https://hopperr.vercel.app/downloads/Hopper_0.2.1_x64-setup.exe). الملف غير موقّع رقميًا، لذلك قد يحذّرك Windows SmartScreen في المرة الأولى. اختر **مزيد من المعلومات** ثم **التشغيل على أي حال**.
+‏[نزّل ملف التثبيت وشغّله](https://hopperr.vercel.app/downloads/Hopper_0.2.1_x64-setup.exe). الملف غير موقّع رقميًا، لذلك قد يحذّرك Windows SmartScreen في المرة الأولى. اختر **مزيد من المعلومات** ثم **التشغيل على أي حال**.
 
 لا يقرأ Hopper كلمات المرور أو ملفات الارتباط أبدًا. ولا علاقة له بشركات Anthropic أو OpenAI أو Google.
 
