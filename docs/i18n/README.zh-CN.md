@@ -41,6 +41,10 @@ Hopper 保存你的 Claude、ChatGPT 和 Gemini 账号列表，并告诉你每�
 
 ## 工作原理
 
+<p align="center">
+  <img src="../../docs/how-it-works.svg" alt="Hopper: 工作原理">
+</p>
+
 1. 每个账号都在自己的浏览器数据文件夹中打开。
 2. 在 Brave 和 Edge 中，Hopper 会识别额度提示并开始倒计时。
 3. 账号恢复后会收到通知，Hop 会打开下一个可用账号。

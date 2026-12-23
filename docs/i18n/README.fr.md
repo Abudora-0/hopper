@@ -41,6 +41,10 @@ Hopper garde la liste de vos comptes Claude, ChatGPT et Gemini et vous dit quand
 
 ## Comment ça marche
 
+<p align="center">
+  <img src="../../docs/how-it-works.svg" alt="Hopper: Comment ça marche">
+</p>
+
 1. Chaque compte s'ouvre dans son propre dossier de données du navigateur.
 2. Dans Brave et Edge, Hopper repère le message de limite et lance le compte à rebours.
 3. Une notification prévient quand un compte est prêt, et Hop ouvre le prochain disponible.

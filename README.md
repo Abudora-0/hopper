@@ -60,6 +60,10 @@ It can also help you move a piece of work from one assistant to another, using h
 
 ## How it works
 
+<p align="center">
+  <img src="docs/how-it-works.svg" alt="Each account lives in its own browser space. When one hits a limit, Hopper reads the reset time, opens the next ready account, and tells you when the first is ready again.">
+</p>
+
 1. Each account gets its own browser data folder, called a private space. Hopper opens your browser with that folder, on the provider's own site, so the account is already signed in.
 2. In Brave and Edge spaces, a small extension watches the page for the limit message. When it sees one, it sends the reset time to Hopper on `127.0.0.1`. You can also press Limit hit and type or paste the time.
 3. Hopper saves the reset as a clock time and sleeps until the next one is due. Then it sends the "ready again" notification, even if every window is closed.
