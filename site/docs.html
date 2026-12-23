@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hopper docs</title>
+  <meta name="description" content="How to use Hopper: adding accounts, private spaces, limits, handoff, shortcuts and updates." />
+  <link rel="icon" type="image/svg+xml" href="/hopper.svg" />
+  <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/docs.css" />
+</head>
+<body class="docs-page">
+<header class="top wrap">
+      <a class="brand" href="/">
+        <img src="/hopper.svg" alt="" width="40" height="40" />
+        <span>Hopper</span>
+      </a>
+      <nav aria-label="Page">
+        <a href="/#features">Features</a>
+        <a href="/#privacy">Privacy</a>
+        <a href="/#specs">Specifications</a>
+        <a href="/#releases">Releases</a>
+        <a class="keep" href="/docs" aria-current="page">Docs</a>
+      </nav>
+      <a class="btn btn-ink" href="/downloads/Hopper_0.2.1_x64-setup.exe" download>Download</a>
+    </header>
+
+<main class="docs">
+  <nav class="docs-toc" aria-label="On this page">
+    <ul>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#add-an-account">Add an account</a></li>
+      <li><a href="#when-you-reach-a-limit">When you reach a limit</a></li>
+      <li><a href="#open-the-next-account">Open the next account</a></li>
+      <li><a href="#hand-work-over">Hand work over</a></li>
+      <li><a href="#shortcuts">Shortcuts</a></li>
+      <li><a href="#settings-worth-knowing">Settings worth knowing</a></li>
+      <li><a href="#updates">Updates</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ul>
+  </nav>
+  <article class="docs-body">
+    <h1>Hopper docs</h1>
+    <div class="docs-lead"><p>Hopper keeps a list of your Claude, ChatGPT and Gemini accounts, remembers which ones are waiting for a limit to reset, and opens the next one that is ready. This page explains how to add accounts and use each part of the app.</p>
+</div>
+<section id="install">
+<h2>Install</h2>
+<ol>
+<li><a href="/downloads/Hopper_0.2.1_x64-setup.exe">Download the installer</a> and run it. It installs for your account and needs no administrator rights.</li>
+<li>If SmartScreen appears, choose <strong>More info</strong>, then <strong>Run anyway</strong>. The installer is not code signed yet.</li>
+</ol>
+<p>Hopper needs Windows 10 or 11 and one of these browsers: Brave, Edge, Chrome or Firefox. Closing the window keeps it in the tray. To quit, use the tray menu.</p>
+</section>
+<section id="add-an-account">
+<h2>Add an account</h2>
+<ol>
+<li>Choose the provider and the browser.</li>
+<li>Keep <strong>Private space for this account</strong> selected.</li>
+<li>Hopper opens the sign-in page in a new browser window. Sign in there once.</li>
+</ol>
+<p>Repeat this for each account. You can give an account a tag, such as Study or Work, and filter by it.</p>
+<h3 id="add-an-account-what-a-private-space-is">What a private space is</h3>
+<p>It is a separate browser data folder for one account, so you never have to sign out of one to use another. It has none of your usual bookmarks, extensions or saved passwords. Turn on your browser's own sync in it if you want them.</p>
+<p>When you delete an account in Hopper, its space is deleted too. If you move an account to another browser, you need to sign in again.</p>
+<h3 id="add-an-account-use-your-own-browser-profile">Use your own browser profile</h3>
+<p>You can choose an existing profile instead. It usually holds one login per site, so each account needs its own profile. There are two exceptions:</p>
+<ul>
+<li><strong>Gemini:</strong> one profile can hold several Google accounts. Tell Hopper which position each one has in Google's account list.</li>
+<li><strong>Firefox:</strong> install the <a href="https://addons.mozilla.org/firefox/addon/open-url-in-container/">Open external links in a container</a> add-on and give each account a container name.</li>
+</ul>
+</section>
+<section id="when-you-reach-a-limit">
+<h2>When you reach a limit</h2>
+<p>Press <strong>Limit hit</strong> and choose when the account resets. You can pick one of the quick choices, set a time, or paste the message you got and let Hopper read the time from it.</p>
+<p>In a Brave or Edge private space, Hopper usually notices the message by itself. You can turn that off with <strong>Notice limits in private spaces</strong>.</p>
+<p>The account then shows a countdown. Hopper saves the exact time, so it is still right after a restart. You get a notification when the account is ready.</p>
+</section>
+<section id="open-the-next-account">
+<h2>Open the next account</h2>
+<p>Press <strong>Hop</strong>. Hopper opens the next account that is ready. You can also click any account to open it, and have several open at once.</p>
+</section>
+<section id="hand-work-over">
+<h2>Hand work over</h2>
+<p>Use <strong>Handoff</strong> to continue a piece of work with another assistant.</p>
+<ol>
+<li>Copy the summary request into the chat you are leaving.</li>
+<li>Paste the answer into Hopper.</li>
+<li>Choose a route, which decides where this kind of work goes.</li>
+<li>If you like, say what the next assistant should do.</li>
+<li>Press <strong>Hand off</strong>. Hopper copies the finished text and opens the right account. Paste it there.</li>
+</ol>
+<h3 id="hand-work-over-project-briefs">Project briefs</h3>
+<p>A brief is a short text with the goals, decisions and open questions of a project. Choose a project in the handoff and its brief is placed at the top.</p>
+</section>
+<section id="shortcuts">
+<h2>Shortcuts</h2>
+<p>These work everywhere while Hopper runs.</p>
+<div class="docs-table"><table>
+<thead><tr><th scope="col">Action</th><th scope="col">Keys</th></tr></thead>
+<tbody>
+<tr><td>Open the next ready account</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>H</kbd></td></tr>
+<tr><td>Open the switcher</td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>H</kbd></td></tr>
+<tr><td>Wrap a copied reply as context</td><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>C</kbd></td></tr>
+</tbody>
+</table></div>
+<p>You can change them in Settings, which also tells you when another app already uses a shortcut.</p>
+</section>
+<section id="settings-worth-knowing">
+<h2>Settings worth knowing</h2>
+<ul>
+<li><strong>Your providers:</strong> add any assistant that has a web address.</li>
+<li><strong>Cooldown presets:</strong> the quick choices in the Limit hit window.</li>
+<li><strong>Handoff routes:</strong> where each kind of work goes.</li>
+<li><strong>Browser view:</strong> use Hopper in a browser tab on the same PC. It opens with a pairing link.</li>
+<li><strong>Export accounts</strong> and <strong>Import accounts:</strong> move your list to another PC. Logins are not included.</li>
+</ul>
+</section>
+<section id="updates">
+<h2>Updates</h2>
+<p>Hopper looks for a new version every few hours and installs it when its window is closed. To be asked first, turn off <strong>Install updates automatically</strong> under <strong>Settings > About</strong>. If you still have 0.1.0, install the new version over it once.</p>
+</section>
+<section id="privacy">
+<h2>Privacy</h2>
+<p>Hopper never reads or stores passwords, cookies or chats. Your list is one file in <code>%APPDATA%\app.hopper.desktop</code>, and the private spaces are in <code>%LOCALAPPDATA%\app.hopper.desktop\spaces</code>. In a private space, Hopper looks only for the limit message, and the only thing it takes from it is the reset time.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<h3 id="troubleshooting-a-limit-was-not-noticed">A limit was not noticed</h3>
+<p>This works only in Brave and Edge private spaces, and providers change their wording. Press <strong>Limit hit</strong> yourself.</p>
+<h3 id="troubleshooting-the-wrong-google-account-opens">The wrong Google account opens</h3>
+<p>Check the account's position in Google's list. It changes when you sign out of one of them.</p>
+<h3 id="troubleshooting-a-shortcut-does-nothing">A shortcut does nothing</h3>
+<p>Another program may use it. Settings marks it, and you can choose a different one.</p>
+<h3 id="troubleshooting-you-are-asked-to-sign-in-again">You are asked to sign in again</h3>
+<p>The site may have ended the session. Sign in once in the window Hopper opened and it stays signed in.</p>
+</section>
+  </article>
+</main>
+
+<footer class="foot">
+      <div class="wrap foot-main">
+        <div class="foot-about">
+          <a class="brand" href="/#main">
+            <img src="/hopper.svg" alt="" width="40" height="40" />
+            <span>Hopper</span>
+          </a>
+          <p>
+            A free desktop app that moves you to your next ready AI account when one hits its limit. No sign-up, no ads
+            and no tracking.
+          </p>
+          <a class="btn btn-light" href="/downloads/Hopper_0.2.1_x64-setup.exe" download>Download for Windows</a>
+        </div>
+        <nav aria-labelledby="foot-product">
+          <h2 id="foot-product">Product</h2>
+          <ul>
+            <li><a href="/#features">Features</a></li>
+            <li><a href="/#setup">Setting up</a></li>
+            <li><a href="/#privacy">Privacy</a></li>
+            <li><a href="/#specs">Specifications</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="foot-help">
+          <h2 id="foot-help">Help</h2>
+          <ul>
+            <li><a href="/docs" aria-current="page">Docs</a></li>
+            <li><a href="/docs#shortcuts">Shortcuts</a></li>
+            <li><a href="/docs#troubleshooting">Troubleshooting</a></li>
+            <li><a href="/#releases">Releases</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap foot-legal">
+        <p>&copy; 2026 Hopper</p>
+        <p>Not affiliated with Anthropic, OpenAI or Google.</p>
+        <a href="/#main">Back to top</a>
+      </div>
+    </footer>
+</body>
+</html>

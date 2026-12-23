@@ -32,9 +32,9 @@
         <a href="#privacy">Privacy</a>
         <a href="#specs">Specifications</a>
         <a href="#releases">Releases</a>
-        <a href="https://github.com/Abudora-0/hopper">GitHub</a>
+        <a class="keep" href="/docs">Docs</a>
       </nav>
-      <a class="btn btn-ink" href="#releases">Download</a>
+      <a class="btn btn-ink" href="downloads/Hopper_0.2.1_x64-setup.exe" download>Download</a>
     </header>
 
     <main id="main">
@@ -49,7 +49,7 @@
             <a class="btn btn-ink btn-big" href="downloads/Hopper_0.2.1_x64-setup.exe" download>
               Download for Windows
             </a>
-            <a class="btn btn-line btn-big" href="https://github.com/Abudora-0/hopper">View on GitHub</a>
+            <a class="btn btn-line btn-big" href="/docs">Read the docs</a>
           </div>
           <p class="fine">Version 0.2.1, 3 MB installer, no admin rights needed.</p>
         </div>
@@ -259,11 +259,11 @@
           <tbody>
             <tr>
               <th scope="row">Platform</th>
-              <td>Windows 10 and 11, 64-bit. Linux can be built from source.</td>
+              <td>Windows 10 and 11, 64-bit</td>
             </tr>
             <tr>
               <th scope="row">Installer</th>
-              <td>NSIS setup, 2 MB, installs for the current user</td>
+              <td>NSIS setup, 3 MB, installs for the current user</td>
             </tr>
             <tr>
               <th scope="row">Runtime</th>
@@ -305,8 +305,7 @@
                 <li>Checks for a new version every few hours, not only at start</li>
                 <li>From 0.2.0, Hopper offers this update. From 0.1.0, install it over the old one once.</li>
               </ul>
-              <a href="https://github.com/Abudora-0/hopper/releases/tag/v0.2.1">Release on GitHub</a>
-              <p class="release-small">The GitHub repository is private for now, so that link needs access.</p>
+              <a href="/docs#updates">How updates work</a>
             </div>
             <div class="release-get">
               <a class="btn btn-light btn-big" href="downloads/Hopper_0.2.1_x64-setup.exe" download>
@@ -324,16 +323,6 @@
               </div>
             </div>
           </article>
-
-          <div id="source" class="source">
-            <h3>Linux and building from source</h3>
-            <p>
-              There are no Linux downloads yet. With pnpm, Rust and the Tauri 2 prerequisites installed, you can build
-              <code>.deb</code>, <code>.rpm</code> and AppImage packages yourself.
-            </p>
-            <pre><code>pnpm install
-pnpm tauri build</code></pre>
-          </div>
         </div>
       </section>
     </main>
@@ -349,7 +338,7 @@ pnpm tauri build</code></pre>
             A free desktop app that moves you to your next ready AI account when one hits its limit. No sign-up, no ads
             and no tracking.
           </p>
-          <a class="btn btn-light" href="#releases">Download for Windows</a>
+          <a class="btn btn-light" href="downloads/Hopper_0.2.1_x64-setup.exe" download>Download for Windows</a>
         </div>
         <nav aria-labelledby="foot-product">
           <h2 id="foot-product">Product</h2>
@@ -360,12 +349,13 @@ pnpm tauri build</code></pre>
             <li><a href="#specs">Specifications</a></li>
           </ul>
         </nav>
-        <nav aria-labelledby="foot-project">
-          <h2 id="foot-project">Project</h2>
+        <nav aria-labelledby="foot-help">
+          <h2 id="foot-help">Help</h2>
           <ul>
+            <li><a href="/docs">Docs</a></li>
+            <li><a href="/docs#shortcuts">Shortcuts</a></li>
+            <li><a href="/docs#troubleshooting">Troubleshooting</a></li>
             <li><a href="#releases">Releases</a></li>
-            <li><a href="#source">Build from source</a></li>
-            <li><a href="https://github.com/Abudora-0/hopper">GitHub</a></li>
           </ul>
         </nav>
       </div>

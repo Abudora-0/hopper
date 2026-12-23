@@ -997,12 +997,8 @@ kbd {
 }
 
 @media (max-width: 920px) {
-  .top nav {
+  .top nav a:not(.keep) {
     display: none;
-  }
-
-  .top .btn {
-    margin-left: auto;
   }
 
   .hero,
