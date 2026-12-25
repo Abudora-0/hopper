@@ -110,6 +110,10 @@ export function createHttpApi(): HopperApi {
     checkUpdate: desktopOnly,
     installUpdate: desktopOnly,
     onUpdateAvailable: () => Promise.resolve(() => {}),
+    spacesInfo: desktopOnly,
+    cleanSpaces: desktopOnly,
+    moveSpaces: desktopOnly,
+    showSpacesFolder: desktopOnly,
     openLink: async (url) => void window.open(url, "_blank", "noopener"),
     initialPanel: () => params.get("panel"),
   };

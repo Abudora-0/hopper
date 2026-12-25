@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { api, type BrowserViewStatus, type ShortcutError } from "../../api";
 import { presetResetAt, presetShortLabel } from "../../core/cooldown";
 import { exportAccounts, importAccounts } from "../../core/data";
-import { SITE_URL, SUPPORT_URL } from "../../core/links";
+import { SITE_URL } from "../../core/links";
 import { BROWSER_KINDS, type HopperData, type Preset, type ProviderId, type Settings, type Theme } from "../../core/model";
 import { Dialog, Select, Toggle } from "../../components/controls";
 import { CloseIcon, PlusIcon } from "../../components/icons";
@@ -13,6 +13,7 @@ import { providerVars } from "../../theme/providers";
 import { ProvidersCard } from "./ProvidersCard";
 import { RoutesCard } from "./RoutesCard";
 import { ShortcutField } from "./ShortcutField";
+import { SpacesCard } from "./SpacesCard";
 import styles from "./SettingsDialog.module.css";
 
 const PRESET_CHOICES: Preset[] = [
@@ -308,6 +309,8 @@ function SettingsBody({ data, onClose, onShowIntro, titleId }: Props & { titleId
             </div>
           </section>
 
+          {api.host !== "browser" && <SpacesCard />}
+
           <BrowserViewCard enabled={s.browserView} setEnabled={(v) => setSettings({ browserView: v })} />
 
           <section className={styles.card}>
@@ -504,11 +507,6 @@ function AboutCard({
         <button type="button" className={`btn ${styles.accentOutline}`} onClick={() => void link(SITE_URL)}>
           Website
         </button>
-        {SUPPORT_URL && (
-          <button type="button" className={`btn ${styles.support}`} onClick={() => void link(SUPPORT_URL)}>
-            Support Hopper
-          </button>
-        )}
       </div>
     </section>
   );

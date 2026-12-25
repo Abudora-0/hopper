@@ -156,6 +156,15 @@ export function createMockApi(): HopperApi {
     checkUpdate: async () => null,
     installUpdate: async () => {},
     onUpdateAvailable: noop,
+    spacesInfo: async () => ({
+      folder: "C:\\Users\\you\\AppData\\Local\\app.hopper.desktop\\spaces",
+      custom: false,
+      missing: false,
+      bytes: 874 * 1024 * 1024,
+    }),
+    cleanSpaces: async () => ({ freed: 412 * 1024 * 1024, open: 0 }),
+    moveSpaces: async () => false,
+    showSpacesFolder: async () => {},
     openLink: async (url) => void window.open(url, "_blank", "noopener"),
     initialPanel: () => params.get("panel"),
   };

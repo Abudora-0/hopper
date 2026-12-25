@@ -1,5 +1,6 @@
 .dock {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 20px;
   padding: 18px 18px 18px 28px;
@@ -67,5 +68,31 @@
   .secondary {
     padding: 0 20px;
     font-size: 17px;
+  }
+}
+
+/* Near the smallest window, everything still has to fit on one row. */
+@media (max-width: 1150px) {
+  .dock {
+    gap: 10px;
+    padding-left: 24px;
+  }
+
+  .status,
+  .addLabel {
+    display: none;
+  }
+
+  .text {
+    min-width: 170px;
+  }
+
+  .target {
+    max-width: 170px;
+  }
+
+  .hop,
+  .secondary {
+    padding: 0 16px;
   }
 }

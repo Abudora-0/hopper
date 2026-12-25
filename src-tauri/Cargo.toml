@@ -1,6 +1,6 @@
 [package]
 name = "hopper"
-version = "0.2.1"
+version = "0.2.2"
 description = "Switch between AI accounts when one hits its limit"
 edition = "2024"
 
@@ -26,6 +26,7 @@ futures-util = { version = "0.3.34", default-features = false }
 getrandom = "0.3"
 arboard = { version = "3.7.0", default-features = false }
 tauri-plugin-updater = "2.14.1"
+tauri-plugin-dialog = "2.9.0"
 
 # Full debug info for every dependency made target/debug grow past 12 GB.
 # Line tables still give readable backtraces for our own code.

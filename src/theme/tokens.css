@@ -128,10 +128,9 @@ button {
   color: var(--p-ink);
 }
 
-/* Themed scrollbars instead of the browser default. */
+/* Everything still scrolls, without a visible bar. */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--p-track) transparent;
+  scrollbar-width: none;
 }
 
 /* No elastic bounce. Each scroll area also sets overscroll-behavior, so
@@ -139,22 +138,6 @@ button {
 html,
 body {
   overscroll-behavior: none;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--p-track);
-  border-radius: var(--radius-pill);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

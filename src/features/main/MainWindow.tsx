@@ -85,6 +85,7 @@ export function MainWindow({ data }: { data: HopperData }) {
     else if (action === "limit") setPanel({ kind: "limit", id: account.id });
     else if (action === "clear") void update((d) => replaceAccount(d, clearCooldown(account)));
     else if (action === "delete") setPanel({ kind: "delete", id: account.id });
+    else if (action === "signin") void open(account.id, true);
   };
 
   let summary: string;

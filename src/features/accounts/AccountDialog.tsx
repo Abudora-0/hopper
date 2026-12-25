@@ -141,7 +141,7 @@ function AccountForm({ account, data, defaultProvider, onClose, titleId }: Props
     });
     onClose();
     // Opens the new space on the sign-in page, ready for this account's login.
-    if (needsSignIn) await openAccount(id);
+    if (needsSignIn) await openAccount(id, true);
   };
 
   return (

@@ -12,7 +12,6 @@
   padding: 56px 56px 20px 60px;
   overflow-y: auto;
   overscroll-behavior: none;
-  scrollbar-gutter: stable;
   background:
     radial-gradient(900px 520px at 100% 0%, color-mix(in srgb, var(--p-b) 55%, transparent), transparent 70%),
     radial-gradient(900px 600px at 100% 100%, color-mix(in srgb, var(--p-a) 28%, transparent), transparent 70%),

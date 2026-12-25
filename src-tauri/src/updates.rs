@@ -11,6 +11,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::actions;
+use crate::spaces::Spaces;
 use crate::store::Store;
 
 const FIRST_CHECK: Duration = Duration::from_secs(20);
@@ -90,7 +91,7 @@ fn window_open(app: &AppHandle) -> bool {
 /// Installing restarts Hopper, so it waits until no window is open.
 async fn install_when_idle(app: &AppHandle, update: Update) -> Result<(), String> {
     let bytes = update.download(|_, _| {}, || {}).await.map_err(failed)?;
-    while window_open(app) {
+    while window_open(app) || app.state::<Spaces>().is_moving() {
         tokio::time::sleep(IDLE_POLL).await;
         if !installs_by_itself(app) {
             return Ok(());

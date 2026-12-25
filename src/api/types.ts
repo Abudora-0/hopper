@@ -36,6 +36,20 @@ export interface UpdateInfo {
   notes: string;
 }
 
+export interface SpacesInfo {
+  folder: string;
+  custom: boolean;
+  /** The chosen folder is not there, e.g. its drive is unplugged. */
+  missing: boolean;
+  bytes: number;
+}
+
+export interface Cleanup {
+  freed: number;
+  /** Spaces skipped because their browser is running. */
+  open: number;
+}
+
 export type WindowKind = "main" | "switcher";
 /** desktop: a Tauri window. browser: the browser view or PWA. preview: `pnpm dev` with sample data. */
 export type Host = "desktop" | "browser" | "preview";
@@ -49,7 +63,8 @@ export interface HopperApi {
   /** Rejects with "conflict" when baseRevision is stale. */
   saveData(data: unknown, baseRevision: number): Promise<number>;
   detectBrowsers(): Promise<BrowserInfo[]>;
-  openAccount(id: string): Promise<void>;
+  /** signIn opens a private space as a small window on the provider's sign-in page. */
+  openAccount(id: string, signIn?: boolean): Promise<void>;
   showMain(panel?: string): Promise<void>;
   closeWindow(): Promise<void>;
   quit(): Promise<void>;
@@ -74,6 +89,12 @@ export interface HopperApi {
   /** Desktop only: installs what checkUpdate found and restarts Hopper. */
   installUpdate(): Promise<void>;
   onUpdateAvailable(cb: (info: UpdateInfo) => void): Promise<Unlisten>;
+  // Private space storage, desktop only.
+  spacesInfo(): Promise<SpacesInfo>;
+  cleanSpaces(): Promise<Cleanup>;
+  /** Asks for a folder, or goes back to the default. False when nothing was chosen. */
+  moveSpaces(toDefault: boolean): Promise<boolean>;
+  showSpacesFolder(): Promise<void>;
   /** Opens an https page in the default browser. */
   openLink(url: string): Promise<void>;
   /** Panel requested when the window was created, e.g. "settings". */

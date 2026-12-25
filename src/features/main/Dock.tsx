@@ -59,9 +59,9 @@ export function Dock(p: Props) {
       <button type="button" className={`btn btn-outline ${styles.secondary}`} onClick={p.onLimitHit} disabled={!p.canLimitHit}>
         Limit hit
       </button>
-      <button type="button" className={`btn btn-soft ${styles.secondary}`} onClick={p.onAdd}>
+      <button type="button" className={`btn btn-soft ${styles.secondary}`} onClick={p.onAdd} aria-label="Add account">
         <PlusIcon size={18} />
-        Add account
+        <span className={styles.addLabel}>Add account</span>
       </button>
     </section>
   );

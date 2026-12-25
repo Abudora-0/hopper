@@ -7,9 +7,9 @@
 When one AI account hits its limit, hop to the next one.
 
 [![Website](https://img.shields.io/badge/website-hopperr.vercel.app-16111F?style=for-the-badge)](https://hopperr.vercel.app)
-[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.2.1_x64-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/download-Windows_setup-FF7A3D?style=for-the-badge)](https://hopperr.vercel.app/downloads/Hopper_0.2.2_x64-setup.exe)
 
-[![Release](https://img.shields.io/badge/release-v0.2.1-2EE59D)](https://github.com/Abudora-0/hopper/releases)
+[![Release](https://img.shields.io/badge/release-v0.2.2-2EE59D)](https://github.com/Abudora-0/hopper/releases)
 ![Platform](https://img.shields.io/badge/platform-Windows_10_%7C_11-6EA8FF)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-stable-B7410E?logo=rust&logoColor=white)
@@ -57,6 +57,8 @@ It can also help you move a piece of work from one assistant to another, using h
 - Light and dark themes, following Windows by default
 - Updates itself from the website, automatically or after asking
 - A short intro on first start
+- A small sign-in window for a new account
+- Private spaces can live on any drive, and can be trimmed without signing out
 
 ## How it works
 
@@ -78,7 +80,7 @@ The limit watcher in private spaces runs only on the provider's own site. It loo
 
 ## Install
 
-[Download the setup](https://hopperr.vercel.app/downloads/Hopper_0.2.1_x64-setup.exe) and run it. It installs for your user only, so it doesn't ask for admin rights.
+[Download the setup](https://hopperr.vercel.app/downloads/Hopper_0.2.2_x64-setup.exe) and run it. It installs for your user only, so it doesn't ask for admin rights.
 
 The installer isn't code signed yet. If Windows SmartScreen stops it, choose **More info** and then **Run anyway**.
 

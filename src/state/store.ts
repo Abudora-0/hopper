@@ -20,7 +20,7 @@ interface AppState {
   load(): Promise<void>;
   /** Applies a change to the latest data and saves it, retrying once on a conflict. */
   update(change: (data: HopperData) => HopperData): Promise<void>;
-  open(accountId: string): Promise<void>;
+  open(accountId: string, signIn?: boolean): Promise<void>;
   scanBrowsers(): Promise<void>;
   showToast(text: string, tone?: Toast["tone"]): void;
 }
@@ -71,9 +71,9 @@ export const useApp = create<AppState>((set, get) => ({
     }
   },
 
-  async open(accountId) {
+  async open(accountId, signIn) {
     try {
-      await api.openAccount(accountId);
+      await api.openAccount(accountId, signIn);
     } catch (e) {
       get().showToast(String(e), "error");
     }

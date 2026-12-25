@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Account } from "../../core/model";
 import { placeText } from "../../core/profiles";
 import { MoreIcon, PlusIcon } from "../../components/icons";
 import { StoneFace, stoneStatusText } from "../../components/Stone";
 import styles from "./HopPath.module.css";
 
-export type StoneAction = "edit" | "limit" | "clear" | "delete";
+export type StoneAction = "edit" | "limit" | "clear" | "signin" | "delete";
 
 interface Props {
   accounts: Account[];
@@ -20,6 +20,7 @@ interface Props {
 
 export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpen, onAction, onAdd }: Props) {
   const rowRef = useRef<HTMLOListElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [segments, setSegments] = useState<string[]>([]);
   // Fixed-position menu so the horizontal scroller never clips it.
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -57,6 +58,21 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
     return () => observer.disconnect();
   }, [accounts.length]);
 
+  // With no scrollbar to drag, the wheel has to move the row sideways.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const before = scroller.scrollLeft;
+      scroller.scrollLeft += e.deltaY;
+      // At either end the page scrolls as usual.
+      if (scroller.scrollLeft !== before) e.preventDefault();
+    };
+    scroller.addEventListener("wheel", onWheel, { passive: false });
+    return () => scroller.removeEventListener("wheel", onWheel);
+  }, [accounts.length]);
+
   useLayoutEffect(() => {
     if (!menuFor) return;
     const close = (e: PointerEvent) => {
@@ -89,7 +105,7 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
   }
 
   return (
-    <div className={styles.scroller}>
+    <div ref={scrollerRef} className={styles.scroller}>
       <ol ref={rowRef} className={styles.row} aria-label={`${providerName} accounts`}>
         <svg className={styles.path} aria-hidden="true">
           {segments.map((d, i) => (
@@ -135,9 +151,11 @@ export function HopPath({ accounts, now, nextId, lastUsedId, providerName, onOpe
                         {(
                           [
                             resting ? ["clear", "Mark as ready"] : ["limit", "Limit hit"],
+                            // Firefox has no window without tabs and an address bar.
+                            account.space && account.browser !== "firefox" ? ["signin", "Sign-in window"] : null,
                             ["edit", "Edit account"],
                             ["delete", "Delete account"],
-                          ] as [StoneAction, string][]
+                          ].filter(Boolean) as [StoneAction, string][]
                         ).map(([action, text]) => (
                           <button
                             key={action}

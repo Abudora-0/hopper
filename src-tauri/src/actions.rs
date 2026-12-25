@@ -8,12 +8,21 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
-use crate::platform::Place;
+use crate::platform::{Place, SIGN_IN_SIZE, SpaceWindow};
 use crate::spaces::Spaces;
 use crate::store::{AccountView, Store, now_ms};
 use crate::{hop, limits, platform, scheduler, settings, tray};
 
 pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
+    launch_account(app, id, false)
+}
+
+/// Like opening, but a private space shows just the sign-in page in a small window.
+pub fn sign_in(app: &AppHandle, id: &str) -> Result<(), String> {
+    launch_account(app, id, true)
+}
+
+fn launch_account(app: &AppHandle, id: &str, signing_in: bool) -> Result<(), String> {
     let store = app.state::<Store>();
     let view = store.view();
     let account = view.accounts.iter().find(|a| a.id == id).ok_or("That account no longer exists.")?;
@@ -21,6 +30,7 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
         .url_override
         .clone()
         .filter(|u| !u.is_empty())
+        .or_else(|| sign_in_url(&account.provider).filter(|_| signing_in && account.space))
         .or_else(|| gemini_url(account))
         .or_else(|| view.provider(&account.provider).map(|p| p.url.clone()))
         .ok_or("This account's provider has no link.")?;
@@ -33,7 +43,8 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
     let space = if account.space { Some(app.state::<Spaces>().path(account)?) } else { None };
     let place = space.as_deref().map_or(Place::Profile(&account.profile_dir), Place::Space);
     let extension = space.as_deref().and_then(|dir| limits::prepare_extension(app, account, dir));
-    platform::launch(&account.browser, place, &url, &account.container, extension.as_deref())?;
+    let window = if signing_in { centered_window(app) } else { SpaceWindow::Full };
+    platform::launch(&account.browser, place, &url, &account.container, extension.as_deref(), window)?;
 
     let now = now_ms();
     let provider = account.provider.clone();
@@ -49,6 +60,30 @@ pub fn open_account(app: &AppHandle, id: &str) -> Result<(), String> {
     })?;
     data_changed(app, revision);
     Ok(())
+}
+
+fn sign_in_url(provider: &str) -> Option<String> {
+    let url = match provider {
+        "claude" => "https://claude.ai/login",
+        "chatgpt" => "https://chatgpt.com/auth/login",
+        "gemini" => "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fgemini.google.com%2Fapp",
+        _ => return None,
+    };
+    Some(url.into())
+}
+
+/// Where the sign-in window goes: the middle of the main screen.
+fn centered_window(app: &AppHandle) -> SpaceWindow {
+    let (width, height) = SIGN_IN_SIZE;
+    let Ok(Some(monitor)) = app.primary_monitor() else { return SpaceWindow::SignIn { x: 100, y: 60 } };
+    let area = monitor.work_area();
+    let scale = monitor.scale_factor();
+    let origin = area.position.to_logical::<f64>(scale);
+    let size = area.size.to_logical::<f64>(scale);
+    SpaceWindow::SignIn {
+        x: (origin.x + (size.width - f64::from(width)).max(0.0) / 2.0) as i32,
+        y: (origin.y + (size.height - f64::from(height)).max(0.0) / 2.0) as i32,
+    }
 }
 
 /// Google keeps several accounts signed in to one profile and numbers them,

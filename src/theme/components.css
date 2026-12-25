@@ -241,8 +241,6 @@
   background: var(--surface);
   box-shadow: 0 12px 40px rgb(26 20 36 / 0.2);
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--p-track) transparent;
 }
 
 .select-list:focus {

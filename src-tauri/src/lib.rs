@@ -24,6 +24,7 @@ pub fn run() {
         // Must be first: a second launch just focuses the running Hopper.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main(app, None)))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_FLAG])))
         .plugin(
@@ -42,7 +43,8 @@ pub fn run() {
             app.manage(limits::Bridge::new(&dir));
             let after_update = updates::take_restart_note(&dir);
             app.manage(store::Store::open(dir));
-            let spaces = spaces::Spaces::new(app.path().app_local_data_dir()?.join("spaces"));
+            let local = app.path().app_local_data_dir()?;
+            let spaces = spaces::Spaces::new(local.join("spaces"), local.join("spaces-folder.txt"));
             spaces.sweep();
             app.manage(spaces);
             tray::create(handle)?;
@@ -74,6 +76,10 @@ pub fn run() {
             commands::check_update,
             commands::install_update,
             commands::open_link,
+            commands::spaces_info,
+            commands::clean_spaces,
+            commands::move_spaces,
+            commands::show_spaces_folder,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Hopper")

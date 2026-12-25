@@ -1,7 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { BrowserInfo, BrowserViewStatus, HopperApi, ShortcutError, Snapshot, UpdateInfo } from "./types";
+import type {
+  BrowserInfo,
+  BrowserViewStatus,
+  Cleanup,
+  HopperApi,
+  ShortcutError,
+  Snapshot,
+  SpacesInfo,
+  UpdateInfo,
+} from "./types";
 
 declare global {
   interface Window {
@@ -17,7 +26,7 @@ export function createTauriApi(): HopperApi {
     getData: () => invoke<Snapshot>("get_data"),
     saveData: (data, baseRevision) => invoke<number>("save_data", { data, baseRevision }),
     detectBrowsers: () => invoke<BrowserInfo[]>("detect_browsers"),
-    openAccount: (id) => invoke("open_account", { id }),
+    openAccount: (id, signIn = false) => invoke("open_account", { id, signIn }),
     showMain: (panel) => invoke("show_main", { panel: panel ?? null }),
     closeWindow: () => win.close(),
     quit: () => invoke("quit_app"),
@@ -37,6 +46,10 @@ export function createTauriApi(): HopperApi {
     checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
     installUpdate: () => invoke("install_update"),
     onUpdateAvailable: (cb) => listen<UpdateInfo>("update-available", (e) => cb(e.payload)),
+    spacesInfo: () => invoke<SpacesInfo>("spaces_info"),
+    cleanSpaces: () => invoke<Cleanup>("clean_spaces"),
+    moveSpaces: (toDefault) => invoke<boolean>("move_spaces", { toDefault }),
+    showSpacesFolder: () => invoke("show_spaces_folder"),
     openLink: (url) => invoke("open_link", { url }),
     initialPanel: () => window.__HOPPER_PANEL__ ?? null,
   };

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2
+
+- A new account signs in through a small window with just the provider's sign-in page. Private spaces otherwise open maximized.
+- Settings, then Private spaces, frees up room by clearing caches and downloads the browser can fetch again. You stay signed in.
+- Keep your private spaces in any folder, such as one on another drive. Hopper moves them there.
+- No more scrollbars. Everything still scrolls.
+- The Support button is gone.
+
 ## 0.2.1
 
 - Updates now install by themselves once Hopper's window is closed. To be asked first, turn off "Install updates automatically" in Settings.

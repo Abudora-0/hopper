@@ -103,9 +103,27 @@ pub enum Place<'a> {
     Space(&'a Path),
 }
 
+/// How a private space's window opens. The user's own profiles open as they always do.
+#[derive(Clone, Copy)]
+pub enum SpaceWindow {
+    /// The browser as usual, filling the screen.
+    Full,
+    /// Only the page, with no tabs or address bar, at this spot.
+    SignIn { x: i32, y: i32 },
+}
+
+pub const SIGN_IN_SIZE: (u32, u32) = (520, 760);
+
 /// `container` only applies to Firefox profiles; empty opens the link without one.
 /// `extension` is a folder loaded into a Chromium private space.
-pub fn launch(kind: &str, place: Place, url: &str, container: &str, extension: Option<&Path>) -> Result<(), String> {
+pub fn launch(
+    kind: &str,
+    place: Place,
+    url: &str,
+    container: &str,
+    extension: Option<&Path>,
+    window: SpaceWindow,
+) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err("Only https links can be opened.".into());
     }
@@ -157,6 +175,15 @@ pub fn launch(kind: &str, place: Place, url: &str, container: &str, extension: O
                     let mut load = OsString::from("--load-extension=");
                     load.push(ext);
                     args.push(load);
+                }
+                match window {
+                    SpaceWindow::Full => args.push("--start-maximized".into()),
+                    SpaceWindow::SignIn { x, y } => {
+                        let (width, height) = SIGN_IN_SIZE;
+                        args.push(format!("--window-size={width},{height}").into());
+                        args.push(format!("--window-position={x},{y}").into());
+                        target = format!("--app={url}").into();
+                    }
                 }
                 args
             }
